@@ -2,6 +2,14 @@
 
 ## Phase 8 — Reliability, data repair and research tooling (October 2026)
 
+### 2026-12-01 — Railway config migrated to Infrastructure as Code
+- `railway.toml` (Config as Code, deprecated by Railway from 2026-12-01) replaced by
+  `.railway/railway.ts`. Settings unchanged: nixpacks builder, uvicorn start command, `/health` health
+  check (120 s). Applied to production with `railway config apply`; variables stay unmanaged by IaC.
+- **Due 2026-12-15:** move the builder from nixpacks (deprecated) to Railpack — test in a separate
+  Railway environment first (PyTorch/FinBERT build, Python version, memory), then switch production
+  outside market hours with the previous deployment ready to roll back.
+
 ### 2026-10-09 — Public pipeline-health endpoint
 - **Breaking change to `GET /health/pipeline`:** the response is now
   `{status, checked_at, market_open, jobs, latest_tick, reasons}` with `status` `ok` (HTTP 200),
