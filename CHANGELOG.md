@@ -2,6 +2,13 @@
 
 ## Phase 8 — Reliability, data repair and research tooling (October 2026)
 
+### 2026-12-01 — Release-gate re-baseline
+- New gate baseline `scripts/eval/baselines/BASELINE_2026-12-01.json` (full history, served rows,
+  gaps 06-23→07-03 and 08-10→10-03 excised) plus post-fix reference `POSTFIX_2026-12-01.json`
+  (10-06 → 12-01). Gate passed vs the 2026-07-22 baseline. Summary in `scripts/eval/EXPERIMENTS.md`.
+- `scripts/eval/run.py --no-research-features`: skips auto-registered `rf_*`/`drf_*` features so a
+  full-history gate run cannot evaluate candidate features on the holdout.
+
 ### 2026-12-01 — Railway config migrated to Infrastructure as Code
 - `railway.toml` (Config as Code, deprecated by Railway from 2026-12-01) replaced by
   `.railway/railway.ts`. Settings unchanged: nixpacks builder, uvicorn start command, `/health` health

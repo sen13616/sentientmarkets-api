@@ -41,6 +41,12 @@ Status legend: `baseline` · `rejected` · `promising` (iterate further) ·
 | short_vol_z re-examination | **~Oct 2026** (≥3 months FINRA history; series began 2026-05-07) | E003 row (rejected-on-thin-sample note) |
 | Options-flow evaluation | **blocked** — no options collection exists (see audit: pipeline/sources/options.py was never built); requires commissioning collection first (data-source decision: Finnhub free tier 403s options endpoints), then ≥1 month accumulation | this section (first durable record) |
 
+## Release-gate re-baselines (not experiments — no candidate, no holdout use)
+
+| Date | Baseline | Why | Result |
+|---|---|---|---|
+| 2026-12-01 | `baselines/BASELINE_2026-12-01.json` (+ reference `POSTFIX_2026-12-01.json`, 10-06 → 12-01) | October market-history fix (10-03) and diagnostics fixes (10-06) changed served scores; re-baseline was due ~10-19 | Gate **PASSED** vs 07-22 baseline (full history and post-fix window). Calibration improved (composite mean 56.2 → 52.7 post-fix; narrative 59.1 → 55.3). **Watch:** macro layer swung from 57.5 to 43.8 post-fix (\|mean−50\| 6.2; passes only because the old bias was 7.5 the other way) — likely regime, macro is near-global (xs dispersion 6.5). Lead-lag still peaks at offset 0 (raw +0.49). Run with `--no-research-features`, so no candidate feature was evaluated on the holdout. Post-fix ICs (e.g. confidence h5 −0.053, t −6.2) and latency (AV median 4.8 h) come from holdout-period data — hints for future pre-registrations only, never evidence |
+
 ## E001 pre-registration — dexo promotion test (registered 2026-07-22, BEFORE any E001 run)
 
 Candidate: `dexo_3` / `dexo_5` (3- and 5-day changes of the exogenous

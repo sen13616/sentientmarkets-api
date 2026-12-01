@@ -529,3 +529,18 @@ class TestScorecard:
         s = scorecard._leadlag_summary(ll)
         assert s["peak_offset"] == -1
         assert s["max_future_corr"] == pytest.approx(0.01)
+
+
+# ------------------------------------------------------------------ run CLI --
+
+
+class TestRunArgs:
+    def test_research_features_included_by_default(self):
+        from scripts.eval import run
+
+        assert run._parse_args([]).no_research_features is False
+
+    def test_no_research_features_flag(self):
+        from scripts.eval import run
+
+        assert run._parse_args(["--no-research-features"]).no_research_features is True

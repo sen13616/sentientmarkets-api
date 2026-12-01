@@ -119,6 +119,13 @@ def _parse_args(argv=None):
         "default excludes them — the gate scores served values",
     )
     p.add_argument(
+        "--no-research-features",
+        action="store_true",
+        help="skip auto-registered research features (rf_*/drf_*). Use for gate "
+        "runs that span the holdout, so candidate features are not evaluated "
+        "on it as a side effect (HOLDOUT.md)",
+    )
+    p.add_argument(
         "--gap",
         action="append",
         default=None,
@@ -170,6 +177,10 @@ async def _run(args) -> int:
     if sent.empty or closes.empty:
         print("no data in window — aborting", file=sys.stderr)
         return 2
+
+    if args.no_research_features and "research_features" in sent.columns:
+        sent = sent.drop(columns=["research_features"])
+        print("research features skipped (--no-research-features)")
 
     s = analyze.prepare_daily(sent)
     print(

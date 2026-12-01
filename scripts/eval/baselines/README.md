@@ -20,7 +20,9 @@ ported engine reproduces the study's headline numbers (composite std 8.3 vs
 
 | File | What it is |
 |---|---|
-| `BASELINE_2026-07-22_ema2h.json` | **Current release-gate baseline.** Full history 2026-04-24 → 2026-07-22, cut immediately after the E004 EMA change (T½ 4h→2h) went live. Gate new scoring changes against this |
+| `BASELINE_2026-12-01.json` | **Current release-gate baseline.** Full history 2026-04-24 → 2026-12-01, served rows only, gaps 2026-06-23→07-03 and 2026-08-10→10-03 excised, research features excluded. Re-baseline after the October market-history fix (2026-10-03) and diagnostics fixes (2026-10-06); passed the gate vs the 2026-07-22 baseline. Gate new scoring changes against this |
+| `POSTFIX_2026-12-01.json` | Reference card for current scoring only: 2026-10-06 → 2026-12-01 (39 trading days, served rows, research features excluded). Not a gate target, never edit |
+| `BASELINE_2026-07-22_ema2h.json` | Previous gate baseline: full history 2026-04-24 → 2026-07-22, cut immediately after the E004 EMA change (T½ 4h→2h) went live (superseded 2026-12-01, kept for the record — never edit) |
 | `BASELINE_2026-07-21.json` | Previous gate baseline (pre-EMA-change history; superseded 2026-07-22, kept for the record — never edit) |
 | `RESEARCH_E000_2026-07-22.json` | E000 research-window reference for candidate ranking (never a gate target, never edit) |
 
@@ -30,8 +32,15 @@ ported engine reproduces the study's headline numbers (composite std 8.3 vs
 # full run + gate against the committed baseline
 python3 -m scripts.eval.run \
     --window all --start 2026-04-24 --end <today> \
+    --gap 2026-06-23:2026-07-03 --gap 2026-08-10:2026-10-03 \
+    --no-research-features \
     --out exports/eval \
-    --baseline scripts/eval/baselines/BASELINE_2026-07-22_ema2h.json
+    --baseline scripts/eval/baselines/BASELINE_2026-12-01.json
+
+# Why the extra flags: 2026-08-10 → 10-02 has no served rows (only offline replays,
+# which the gate excludes), so it must be excised like the June outage; and a
+# full-history run spans the frozen holdout, so --no-research-features keeps candidate
+# features (rf_*/drf_*) from being evaluated on it as a side effect (HOLDOUT.md).
 
 # optional intraday lead-lag (heavier: pulls every scoring tick)
 #   --intraday [--prices yfinance]
