@@ -39,7 +39,52 @@ One evaluation each, then a row in the log below — win or lose.
 
 | Booked | Candidate (experiment ID) | Cells to confirm | Pass threshold |
 |---|---|---|---|
-| 2026-07-22 | `insider_net_z_lag2` (E003) | IC × h∈{2,3,5}, market-neutral, levels | \|IC\| ≥ 0.02, \|t\| ≥ 2.0, positive sign (per §E003 pre-registration) |
+| 2026-07-22 | `insider_net_z_lag2` (E003) | IC × h∈{2,3,5}, market-neutral, levels — **narrowed 2026-12-01 to h=3 only, see amendment below** | \|IC\| ≥ 0.02, \|t\| ≥ 2.0, positive sign (per §E003 pre-registration) |
+
+### E003 pre-run amendment (fixed 2026-12-01, BEFORE the holdout evaluation; owner-approved)
+
+The booking above listed h∈{2,3,5}, while §E003(c) says "confirming (a)'s winning cell". Before
+the run, both ambiguities are resolved. Thresholds are unchanged.
+
+1. **Decisive cell: `insider_net_z_lag2` × h=3, market-neutral.** It is the only cell that passed
+   both (a) research IC and (b) cost survival. Pass = IC ≥ +0.02 AND t ≥ 2.0 (positive sign). h=2
+   and h=5 are reported alongside but cannot change the verdict.
+2. **Evaluated days: live-computed values only.** Holdout = 2026-07-22 → 2026-08-09 and
+   2026-10-03 → run date, served rows only (`replay_run IS NULL`), via
+   `--gap 2026-06-23:2026-07-22 --gap 2026-08-10:2026-10-03` (the documented `--gap` mechanism; the
+   window itself is not redrawn).
+   - Excluded: **2026-07-03 → 07-21**. These values were written by the 2026-07-22 backfill, which
+     keyed insider filings by transactionDate using rows already in the DB on 07-22. 18% of those
+     ticker-days differ from an as-known recompute (`created_at ≤ tick`): look-ahead from filings
+     that arrived 1–3 weeks late, beyond what the 2-day lag corrects.
+   - Excluded: **2026-08-10 → 10-02**. No served rows (offline replays only).
+   - The 2-day lag stays as pre-registered. On live data it is extra conservatism, not a correction.
+   - **Segment edges.** `--gap` only drops forward windows that overlap a gap; it does not remove
+     signal rows or stop the lag reaching across a cut. The run must therefore keep only signal dates
+     inside the two live segments and compute the lag **within** each segment (first 2 rows per ticker
+     = NaN), so no backfilled or pre-cut value enters.
+   - `add_lagged_feature` shifts by **rows**, and the daily panel has weekend rows, so "lag 2" is 2
+     calendar days, as in the research run. Kept unchanged for comparability.
+
+**Disclosure: what had been seen when these choices were made.** The 2026-12-01 gate re-baseline ran
+on a window that includes the holdout and reported ICs for the incumbent layers. The influencer layer
+uses `insider_net_shares` as an input, so its ICs (market-neutral; full history h3 -0.0115 / h5 -0.0320;
+10-06 -> 12-01 h3 -0.0346 / h5 -0.0398) are related to this candidate. No IC of `insider_net_z` or its
+lagged variant was computed on the holdout, but the h=3 and live-days choices were proposed after those
+numbers were seen and so are not fully blind. The stated reasons rest on research-window results (h=3)
+and on the data-quality preflight (live days). Read the verdict with that in mind.
+
+**Holdout preflight (2026-12-01; insider feature values only, no prices or returns loaded):**
+
+| Segment | Weekdays | Median insider tickers/day (min) | Matches as-known recompute |
+|---|---|---|---|
+| 07-03 → 07-21 (backfilled; excluded) | 13 | 281 (0 on 07-21) | 82.2% |
+| 07-22 → 08-09 (live) | 13 | 237 (178) | 100% |
+| 10-03 → 12-01 (live) | 42 | 335 (219) | 100% |
+
+No zero-filled values (0 rows exactly 0.0). 968 delisted-name rows fall after the last trading day
+(5 with insider values); they have no forward prices, so the panel drops them. About 54 live trading
+days are evaluable, above the 40-day minimum.
 
 ## Holdout evaluation log
 
