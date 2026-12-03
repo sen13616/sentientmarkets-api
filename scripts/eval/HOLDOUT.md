@@ -50,7 +50,7 @@ the run, both ambiguities are resolved. Thresholds are unchanged.
    both (a) research IC and (b) cost survival. Pass = IC ≥ +0.02 AND t ≥ 2.0 (positive sign). h=2
    and h=5 are reported alongside but cannot change the verdict.
 2. **Evaluated days: live-computed values only.** Holdout = 2026-07-22 → 2026-08-09 and
-   2026-10-03 → run date, served rows only (`replay_run IS NULL`), via
+   2026-10-03 → 2026-12-02, served rows only (`replay_run IS NULL`), via
    `--gap 2026-06-23:2026-07-22 --gap 2026-08-10:2026-10-03` (the documented `--gap` mechanism; the
    window itself is not redrawn).
    - Excluded: **2026-07-03 → 07-21**. These values were written by the 2026-07-22 backfill, which
@@ -83,8 +83,31 @@ and on the data-quality preflight (live days). Read the verdict with that in min
 | 10-03 → 12-01 (live) | 42 | 335 (219) | 100% |
 
 No zero-filled values (0 rows exactly 0.0). 968 delisted-name rows fall after the last trading day
-(5 with insider values); they have no forward prices, so the panel drops them. About 54 live trading
-days are evaluable, above the 40-day minimum.
+(5 with insider values). *Corrected 2026-12-03:* `build_panel` scores missing prices as a 0% return
+rather than dropping them, so the holdout script removes these rows itself. *Corrected 2026-12-03:*
+after the lag warm-up and the 3-day return window, Run 1 has **46 trading signal days** (the earlier
+"about 54" ignored both), above the 40-day minimum.
+
+### E003 two-run protocol (fixed 2026-12-03, BEFORE Run 1; owner-approved)
+
+This replaces "one evaluation each" for E003 only. Script: `scripts/eval/experiments/e003_holdout.py`
+(dates frozen in `RUNS`).
+
+| Run | Signal dates | Closes through | When |
+|---|---|---|---|
+| 1 | 2026-07-22 → 08-09 and 2026-10-03 → 12-02 (last one with a complete h=3 return: 2026-11-26) | 2026-12-02 | December 2026 |
+| 2 | 2026-12-04 → 2027-02-02 (40 trading days) | 2027-02-08 | 2027-02-09, only if Run 1 passes |
+
+- Same decisive test in both: `insider_net_z_lag2`, h=3, market-neutral, IC ≥ +0.02 and t ≥ 2.0 (unrounded).
+- **Confirmed only if BOTH runs pass.** Run 1 fail = rejected and Run 2 is not run. Run 1 pass, Run 2
+  fail = not confirmed. Nothing reaches live scoring before Run 2 passes.
+- No signal date or return is shared. Run 2 may use the feature values of 12-02 and 12-03 for its lag only.
+- Until Run 2, no `insider_net_z` result may be computed on data after 2026-12-03 (gate runs:
+  `--no-research-features`).
+- **Known weakness of the t-statistic:** the harness counts weekend rows as days (Run 1: 65 days, 46 of
+  them trading days) and 3-day returns overlap, so t is overstated, as it was on the research window. The
+  decisive test keeps the pre-registered method. A weekday-only Newey-West t (5 lags) is reported
+  alongside as a diagnostic and cannot change the verdict.
 
 ## Holdout evaluation log
 
