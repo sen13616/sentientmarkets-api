@@ -185,8 +185,8 @@ main.py              App entrypoint (DB pool → Redis → scheduler)
 Production runs on [Railway](https://railway.app/) with managed PostgreSQL and Redis. The
 service's build and deploy settings are defined as code in `.railway/railway.ts` (Railway IaC;
 preview with `railway config plan`, apply with `railway config apply` after
-`npm install --prefix .railway`). The builder is still nixpacks (deprecated); the switch to
-Railpack is due by **2026-12-15**. `main` deploys automatically. **Apply any new migration before merging
+`npm install --prefix .railway`). The builder is Railpack; Python is pinned to 3.12 by
+`.python-version` (Railpack's default is newer, and `numpy==1.26.0` has no wheels for it). `main` deploys automatically. **Apply any new migration before merging
 code that depends on it.** The deploy health check is `/health`; monitor `/health/pipeline` for job schedules and
 score freshness.
 

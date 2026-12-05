@@ -1,6 +1,21 @@
 # Changelog
 
-## Phase 8 — Reliability, data repair and research tooling (October 2026)
+## Phase 8 — Reliability, data repair and research tooling (October–December 2026)
+
+### 2026-12-05 — Railway builder: Nixpacks → Railpack
+- `.railway/railway.ts` builder set to `railpack`; new `.python-version` pins Python 3.12 (Railpack
+  defaults to 3.13, which `numpy==1.26.0` has no wheels for). Same start command and health check.
+- Tested first in a forked environment (copy-on-write DB/Redis, provider keys disabled): Railpack build
+  with Python 3.12.15, identical package versions, FinBERT inference correct, peak 1.2 GB for model
+  load. Production switched on a Saturday outside market hours; the last Nixpacks deployment was kept
+  for rollback.
+- Note for future forks: production's `DATABASE_URL` and `REDIS_URL` are literal strings, so a forked
+  environment connects to the production database unless they are repointed to
+  `${{Postgres.DATABASE_URL}}` / `${{Redis.REDIS_URL}}` before it deploys.
+
+### 2026-12-03 — E003 holdout: `insider_net_z_lag2` rejected
+- Run 1 of the two-run protocol failed the decisive h=3 cell (IC −0.0192, t −1.14; wrong sign at every
+  horizon). Run 2 cancelled. Logged in `scripts/eval/HOLDOUT.md`; E003 closed in `EXPERIMENTS.md`.
 
 ### 2026-12-01 — Release-gate re-baseline
 - New gate baseline `scripts/eval/baselines/BASELINE_2026-12-01.json` (full history, served rows,
@@ -15,7 +30,7 @@
   check (120 s). Applied to production with `railway config apply`; variables stay unmanaged by IaC.
 - **Due 2026-12-15:** move the builder from nixpacks (deprecated) to Railpack — test in a separate
   Railway environment first (PyTorch/FinBERT build, Python version, memory), then switch production
-  outside market hours with the previous deployment ready to roll back.
+  outside market hours with the previous deployment ready to roll back. *Done 2026-12-05 (above).*
 
 ### 2026-10-09 — Public pipeline-health endpoint
 - **Breaking change to `GET /health/pipeline`:** the response is now
