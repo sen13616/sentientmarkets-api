@@ -44,8 +44,10 @@ ruff check . && ruff format --check .
 - **Never rewrite history tables.** `sentiment_history` and `price_snapshots` are append-only
   research data. Offline repairs must tag rows (`replay_run`) and archive anything they replace.
 - **Experiments are logged.** Every strategy or configuration tested goes in
-  `scripts/eval/EXPERIMENTS.md`, including failures. The holdout window is spent only per
-  `scripts/eval/HOLDOUT.md`.
+  `docs/research/EXPERIMENTS.md`, including failures. The holdout window is spent only per
+  `docs/research/HOLDOUT.md`.
+- **Keep the roadmap current.** `docs/ROADMAP.md` is the one list of open work. Add or close an
+  item in the same commit as the change that opens or finishes it.
 
 ## Secrets
 

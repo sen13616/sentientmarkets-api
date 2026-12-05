@@ -55,9 +55,9 @@ You can read these files in isolation. The README links each formula to the file
 
 The predictive-research workflow is itself reproducible and disciplined:
 
-- **Eval harness** — `scripts/eval/run.py` computes the calibration/IC/lead-lag/quintile scorecard from stored history (read-only) and gates releases against a committed baseline (`scripts/eval/baselines/`). The `--window research|holdout|all` flag enforces the frozen train/holdout split (`scripts/eval/HOLDOUT.md`).
+- **Eval harness** — `scripts/eval/run.py` computes the calibration/IC/lead-lag/quintile scorecard from stored history (read-only) and gates releases against a committed baseline (`scripts/eval/baselines/`). The `--window research|holdout|all` flag enforces the frozen train/holdout split (`docs/research/HOLDOUT.md`).
 - **Replay scorer** — `scripts/eval/replay.py` reconstructs counterfactual score series under candidate configs from stored sub-indices, validated by an identity check that reproduces stored history to rounding precision (`tests/test_replay.py` is the synthetic CI version).
-- **Experiment ledger** — `scripts/eval/EXPERIMENTS.md`: one row per configuration evaluated, pre-registration committed before results, verdicts per pre-registered criteria. The row count is the multiple-comparisons denominator.
+- **Experiment ledger** — `docs/research/EXPERIMENTS.md`: one row per configuration evaluated, pre-registration committed before results, verdicts per pre-registered criteria. The row count is the multiple-comparisons denominator.
 
 ---
 
@@ -121,7 +121,7 @@ The reading order I would recommend for a paper reviewer:
 2. **This file (`REPRODUCIBILITY.md`)** — what you can and cannot run.
 3. **[`METHODOLOGY.md`](../METHODOLOGY.md)** — the complete code-accurate methodology: every constant, formula, weight, schedule, threshold, with file references. The single most complete document in the repo.
 4. **[`docs/DATA_DICTIONARY.md`](DATA_DICTIONARY.md)** — every column in every table, tied back to the methodology.
-5. **[`scripts/eval/EXPERIMENTS.md`](../scripts/eval/EXPERIMENTS.md)** + **[`scripts/eval/HOLDOUT.md`](../scripts/eval/HOLDOUT.md)** — the pre-registered experiment ledger and the frozen holdout discipline governing all predictive-research claims.
+5. **[`docs/research/EXPERIMENTS.md`](research/EXPERIMENTS.md)** + **[`docs/research/HOLDOUT.md`](research/HOLDOUT.md)** — the pre-registered experiment ledger and the frozen holdout discipline governing all predictive-research claims.
 6. **[`CHANGELOG.md`](../CHANGELOG.md)** and **[`docs/history/nowcasting-refactor-2026-07.md`](history/nowcasting-refactor-2026-07.md)** — phase-by-phase history; the latter maps the 2026-07-21 nowcasting refactor to the external backtest study's findings.
 
 (The historical per-channel audit files `docs/audit_*` cited by earlier revisions of this note were local working documents from the Phase-1–5 reconciliation cycles; they are superseded by `METHODOLOGY.md` and are no longer shipped. Their four-state vocabulary — RESOLVED / ACCEPTED / OPEN / REGRESSION — survives in the deviations list below: ACCEPTED items are places where the deployed system deliberately differs from the paper text, e.g. the TED-substitute discussion in `pipeline/sources/fred.py`.)

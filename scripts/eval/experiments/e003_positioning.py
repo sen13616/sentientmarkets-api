@@ -2,7 +2,7 @@
 
     python3 -m scripts.eval.experiments.e003_positioning
 
-Runs exactly what §E003 of scripts/eval/EXPERIMENTS.md pre-registers, in the
+Runs exactly what §E003 of docs/research/EXPERIMENTS.md pre-registers, in the
 pre-registered order:
 
   1. Data-quality preflight (BEFORE any IC): per-feature per-day coverage,

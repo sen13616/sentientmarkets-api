@@ -99,7 +99,7 @@ earns nothing unless it targets exactly the return its executed weights will ear
 ## Research discipline
 
 Every configuration you try is an experiment. Log each one, including failures, in
-`scripts/eval/EXPERIMENTS.md`, so the number of trials behind any "winner" is known. Hold out the
-most recent period (`scripts/eval/HOLDOUT.md`) until a strategy has been fixed on the earlier
+`docs/research/EXPERIMENTS.md`, so the number of trials behind any "winner" is known. Hold out the
+most recent period (`docs/research/HOLDOUT.md`) until a strategy has been fixed on the earlier
 data. The example strategies in `research/examples/` demonstrate the interface. They are not
 performance claims.

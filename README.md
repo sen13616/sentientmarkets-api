@@ -203,7 +203,8 @@ score freshness.
 | [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIONARY.md) | Every table and column, and how to filter for research |
 | [`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md) | What a reviewer can reproduce, and how |
 | [`research/README.md`](research/README.md) | Strategy testing |
-| [`scripts/eval/EXPERIMENTS.md`](scripts/eval/EXPERIMENTS.md), [`HOLDOUT.md`](scripts/eval/HOLDOUT.md) | Research discipline |
+| [`docs/research/EXPERIMENTS.md`](docs/research/EXPERIMENTS.md), [`HOLDOUT.md`](docs/research/HOLDOUT.md) | Research discipline |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Open work: ops, research and docs items, with due dates |
 | [`CHANGELOG.md`](CHANGELOG.md) | Change history |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md) | Working on the code; reporting vulnerabilities |
 

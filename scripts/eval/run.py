@@ -10,7 +10,7 @@ analysis (and optionally intraday), writes scorecard.json / scorecard.md /
 CSVs to --out, and — when --baseline is given — exits non-zero if any
 scorecard metric regressed beyond tolerance (see scorecard.DEFAULT_RULES).
 
-Holdout discipline (scripts/eval/HOLDOUT.md)
+Holdout discipline (docs/research/HOLDOUT.md)
 --------------------------------------------
 --window research (DEFAULT) : research window only — candidate development/ranking
 --window holdout            : frozen holdout — only for confirming a candidate that
@@ -40,7 +40,7 @@ from db.connection import close_pool  # noqa: E402
 from scripts.eval import analyze, data, intraday, scorecard
 
 # ---------------------------------------------------------------------------
-# Holdout split — FROZEN 2026-07-22 (scripts/eval/HOLDOUT.md). Do not move.
+# Holdout split — FROZEN 2026-07-22 (docs/research/HOLDOUT.md). Do not move.
 # The 2026-06-23..07-03 ingestion outage is the boundary between the windows.
 # ---------------------------------------------------------------------------
 RESEARCH_START = "2026-04-24"
@@ -77,7 +77,7 @@ def resolve_window(
     if start < lo or end > hi:
         raise SystemExit(
             f"--start/--end [{start}..{end}) outside the {window} window "
-            f"[{lo}..{hi}) — see scripts/eval/HOLDOUT.md"
+            f"[{lo}..{hi}) — see docs/research/HOLDOUT.md"
         )
     return start, end
 
@@ -160,7 +160,7 @@ async def _run(args) -> int:
         print(
             "*** HOLDOUT EVALUATION ***\n"
             "This window is for confirming a candidate that already won on the\n"
-            "research window. Log this run in scripts/eval/HOLDOUT.md (date,\n"
+            "research window. Log this run in docs/research/HOLDOUT.md (date,\n"
             "candidate, commit, result) — every holdout peek counts.\n",
             file=sys.stderr,
         )

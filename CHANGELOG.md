@@ -15,7 +15,7 @@
 
 ### 2026-12-03 — E003 holdout: `insider_net_z_lag2` rejected
 - Run 1 of the two-run protocol failed the decisive h=3 cell (IC −0.0192, t −1.14; wrong sign at every
-  horizon). Run 2 cancelled. Logged in `scripts/eval/HOLDOUT.md`; E003 closed in `EXPERIMENTS.md`.
+  horizon). Run 2 cancelled. Logged in `docs/research/HOLDOUT.md`; E003 closed in `docs/research/EXPERIMENTS.md`.
 
 ### 2026-12-01 — Release-gate re-baseline
 - New gate baseline `scripts/eval/baselines/BASELINE_2026-12-01.json` (full history, served rows,

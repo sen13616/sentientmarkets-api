@@ -485,7 +485,7 @@ smoothed_t = α · raw_t + (1 − α) · smoothed_{t−1}
 - `ema_obs_count` increments every tick and **never resets**.
 - The default changed 4 h → 2 h on 2026-07-22 after experiment E004 (replay-based
   nowcast evaluation: −33% mean |score − score_raw| at 1.34× label flips, within the
-  pre-registered stability gates; see `scripts/eval/EXPERIMENTS.md` §E004). Any further
+  pre-registered stability gates; see `docs/research/EXPERIMENTS.md` §E004). Any further
   change requires the same discipline — a pre-registered experiment plus re-baselining.
 
 **`score` (served) = smoothed. `score_raw` (served) = unsmoothed effective composite.**
@@ -663,7 +663,7 @@ committed baseline scorecard (`scripts/eval/baselines/README.md`). New features 
 research-only — shadow, off by default, never served or added to the composite — until
 they beat the incumbent on this gate.
 
-### 16.2 Holdout split (frozen 2026-07-22, `scripts/eval/HOLDOUT.md`)
+### 16.2 Holdout split (frozen 2026-07-22, `docs/research/HOLDOUT.md`)
 
 The backtest study (July 2026, summarized in `docs/history/nowcasting-refactor-2026-07.md`) found the published scores
 coincident-to-lagging with price. The research program iterating toward a leading signal
@@ -681,7 +681,7 @@ outside them. `--window holdout` may only be run to confirm a candidate that alr
 on the research window, and every holdout run is logged in `HOLDOUT.md`. `--window all`
 requires explicit dates and is for reproduction/diagnostics, never candidate ranking.
 
-### 16.3 Experiment log (`scripts/eval/EXPERIMENTS.md`)
+### 16.3 Experiment log (`docs/research/EXPERIMENTS.md`)
 
 Every configuration evaluated gets one row — including failures — so the
 multiple-comparisons denominator N is always known when judging whether a candidate's

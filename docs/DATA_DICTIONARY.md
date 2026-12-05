@@ -80,7 +80,7 @@ The complete enumeration of `signal_type` values currently written by the pipeli
 
 **Options snapshots (per-ticker, daily 21:20 UTC — research-only, feeds no score)**
 
-Commissioned 2026-07-22 (`pipeline/sources/options.py`, `options_job`). One snapshot per ticker per trading day from the yfinance option chain at the expiry nearest 30 calendar days. Unbackfillable — all four types are in `RESEARCH_RETAIN_SIGNAL_TYPES` and never purged. Evaluation is a future registered experiment (`scripts/eval/EXPERIMENTS.md` § Queued).
+Commissioned 2026-07-22 (`pipeline/sources/options.py`, `options_job`). One snapshot per ticker per trading day from the yfinance option chain at the expiry nearest 30 calendar days. Unbackfillable — all four types are in `RESEARCH_RETAIN_SIGNAL_TYPES` and never purged. Evaluation is a future registered experiment (`docs/research/EXPERIMENTS.md` § Queued).
 
 | `signal_type` | `source` | Role |
 |---|---|---|

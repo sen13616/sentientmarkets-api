@@ -2,7 +2,7 @@
 
     python3 -m scripts.eval.experiments.e003_holdout_preflight
 
-Reproduces the 2026-12-01 preflight table in scripts/eval/HOLDOUT.md (END is
+Reproduces the 2026-12-01 preflight table in docs/research/HOLDOUT.md (END is
 fixed for that reason). Read-only.
 """
 
