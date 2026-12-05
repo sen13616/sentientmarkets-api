@@ -20,7 +20,7 @@ from fastapi import APIRouter, Depends, Query
 from api.rate_limit import rate_limited
 from api.response.assembler import assemble
 from api.response.schemas import ErrorResponse, FreeTierResponse, NoDataResponse, ProTierResponse
-from scripts.db.queries.universe import get_ticker_status
+from db.queries.universe import get_ticker_status
 
 router = APIRouter()
 _log = logging.getLogger(__name__)

@@ -21,7 +21,7 @@ is not otherwise stored — originals are archived to gzip CSV before the
 one-off backfill; see scripts/tools/oneoff/compact_drivers_backfill.py).
 
 The DB-side transform in `compact_drivers_before()`
-(scripts/db/queries/sentiment_history.py) must emit the same field order as
+(db/queries/sentiment_history.py) must emit the same field order as
 COMPACT_FIELDS. The two formats are distinguished by the type of the first
 element (dict → verbose, list → compact); empty/None values are unchanged by
 compaction.

@@ -21,8 +21,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from api.rate_limit import rate_limited
 from api.response.labels import score_to_label
 from api.response.schemas import ErrorResponse, HistoryEntry, HistoryResponse, HistorySubIndices
-from scripts.db.queries.sentiment_history import get_history
-from scripts.db.queries.universe import get_ticker_status
+from db.queries.sentiment_history import get_history
+from db.queries.universe import get_ticker_status
 
 router = APIRouter()
 

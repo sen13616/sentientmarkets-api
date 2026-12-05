@@ -2,7 +2,7 @@
 
     python3 -m scripts.eval.experiments.e003_positioning
 
-Runs exactly what §E003 of scripts/eval/EXPERIMENTS.md pre-registers, in the
+Runs exactly what §E003 of docs/research/EXPERIMENTS.md pre-registers, in the
 pre-registered order:
 
   1. Data-quality preflight (BEFORE any IC): per-feature per-day coverage,
@@ -33,7 +33,7 @@ from dotenv import load_dotenv
 
 load_dotenv(override=True)
 
-from scripts.db.connection import close_pool, get_pool  # noqa: E402
+from db.connection import close_pool, get_pool  # noqa: E402
 from scripts.eval import analyze, data  # noqa: E402
 from scripts.eval.run import _utc, resolve_window  # noqa: E402
 

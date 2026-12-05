@@ -159,7 +159,7 @@ class TestAnalystTargetPriceZScorePath:
         current_target = 110.0
 
         with patch(
-            "scripts.db.queries.raw_signals.get_signal_history", new=AsyncMock(return_value=history)
+            "db.queries.raw_signals.get_signal_history", new=AsyncMock(return_value=history)
         ):
             scored = await nm.score_influencer_signals(
                 "TEST",
@@ -186,7 +186,7 @@ class TestAnalystTargetPriceZScorePath:
         current_target = 105.0  # +5% upside; historical upsides centered near +20% → bearish
 
         with patch(
-            "scripts.db.queries.raw_signals.get_signal_history", new=AsyncMock(return_value=history)
+            "db.queries.raw_signals.get_signal_history", new=AsyncMock(return_value=history)
         ):
             scored = await nm.score_influencer_signals(
                 "TEST",
@@ -205,7 +205,7 @@ class TestAnalystTargetPriceZScorePath:
         current_target = 110.0  # +10% upside → parametric ≈ 50 + 50*tanh(0.10/0.15) ≈ 79
 
         with patch(
-            "scripts.db.queries.raw_signals.get_signal_history", new=AsyncMock(return_value=history)
+            "db.queries.raw_signals.get_signal_history", new=AsyncMock(return_value=history)
         ):
             scored = await nm.score_influencer_signals(
                 "TEST",
@@ -223,7 +223,7 @@ class TestAnalystTargetPriceZScorePath:
         history = [100.0] * 60
 
         with patch(
-            "scripts.db.queries.raw_signals.get_signal_history", new=AsyncMock(return_value=history)
+            "db.queries.raw_signals.get_signal_history", new=AsyncMock(return_value=history)
         ):
             scored = await nm.score_influencer_signals(
                 "TEST",
@@ -239,7 +239,7 @@ class TestAnalystTargetPriceZScorePath:
         history = [100.0 + (i % 5) for i in range(60)]
         nm.reset_scoring_telemetry()
         with patch(
-            "scripts.db.queries.raw_signals.get_signal_history", new=AsyncMock(return_value=history)
+            "db.queries.raw_signals.get_signal_history", new=AsyncMock(return_value=history)
         ):
             await nm.score_influencer_signals(
                 "TEST",
@@ -406,7 +406,7 @@ class TestEarningsRevisionDeltaPath:
         # history is oldest-first; newest entry == current value (just written)
         history = [1.50, 1.65]  # prior=1.50, current=1.65 → delta = +10%
         with patch(
-            "scripts.db.queries.raw_signals.get_signal_history", new=AsyncMock(return_value=history)
+            "db.queries.raw_signals.get_signal_history", new=AsyncMock(return_value=history)
         ):
             scored = await nm.score_influencer_signals(
                 "TEST",
@@ -430,7 +430,7 @@ class TestEarningsRevisionDeltaPath:
         """First-ever obs: no prior in history → revision not emitted."""
         history = [1.65]  # only the just-written value, no prior
         with patch(
-            "scripts.db.queries.raw_signals.get_signal_history", new=AsyncMock(return_value=history)
+            "db.queries.raw_signals.get_signal_history", new=AsyncMock(return_value=history)
         ):
             scored = await nm.score_influencer_signals(
                 "TEST",
@@ -444,7 +444,7 @@ class TestEarningsRevisionDeltaPath:
         """Prior obs == 0 would cause div-by-zero; signal must be skipped."""
         history = [0.0, 1.50]
         with patch(
-            "scripts.db.queries.raw_signals.get_signal_history", new=AsyncMock(return_value=history)
+            "db.queries.raw_signals.get_signal_history", new=AsyncMock(return_value=history)
         ):
             scored = await nm.score_influencer_signals(
                 "TEST",
@@ -457,7 +457,7 @@ class TestEarningsRevisionDeltaPath:
     async def test_revision_bearish_on_downward_revision(self):
         history = [2.00, 1.80]  # delta = -10%
         with patch(
-            "scripts.db.queries.raw_signals.get_signal_history", new=AsyncMock(return_value=history)
+            "db.queries.raw_signals.get_signal_history", new=AsyncMock(return_value=history)
         ):
             scored = await nm.score_influencer_signals(
                 "TEST",
@@ -479,7 +479,7 @@ class TestEarningsRevisionDeltaPath:
         nm.reset_scoring_telemetry()
 
         with patch(
-            "scripts.db.queries.raw_signals.get_signal_history", new=AsyncMock(return_value=history)
+            "db.queries.raw_signals.get_signal_history", new=AsyncMock(return_value=history)
         ):
             scored = await nm.score_influencer_signals(
                 "TEST",
@@ -501,7 +501,7 @@ class TestEarningsRevisionDeltaPath:
         nm.reset_scoring_telemetry()
 
         with patch(
-            "scripts.db.queries.raw_signals.get_signal_history", new=AsyncMock(return_value=history)
+            "db.queries.raw_signals.get_signal_history", new=AsyncMock(return_value=history)
         ):
             await nm.score_influencer_signals(
                 "TEST",

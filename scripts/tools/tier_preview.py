@@ -22,10 +22,10 @@ load_dotenv(override=True)
 
 from api.response.assembler import assemble
 from api.response.labels import score_to_label
-from scripts.db.connection import close_pool, init_pool
-from scripts.db.queries.sentiment_history import get_history
-from scripts.db.queries.universe import is_supported_ticker
-from scripts.db.redis import close_redis, init_redis
+from db.connection import close_pool, init_pool
+from db.queries.sentiment_history import get_history
+from db.queries.universe import is_supported_ticker
+from db.redis import close_redis, init_redis
 
 _HISTORY_LOOKBACKS = (
     (1, "raw"),

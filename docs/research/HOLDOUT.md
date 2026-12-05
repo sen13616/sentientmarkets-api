@@ -116,4 +116,4 @@ failures and "just checking" runs.
 
 | Date | Candidate (experiment ID) | Commit | Research-window result | Holdout result | Verdict |
 |---|---|---|---|---|---|
-| — | — | — | — | — | *(no holdout evaluations yet)* |
+| 2026-12-03 | `insider_net_z_lag2` (E003), Run 1 | 6ff5047 | h3 IC +0.0529, t 4.24; net L/S t 1.84 | **Decisive h3: IC -0.0192, t -1.14** (65 days, 47 weekdays). Not decisive: h2 -0.0010 (t -0.07), h5 -0.0324 (t -1.70). Diagnostic weekday Newey-West t: h2 -0.44, h3 -0.46, h5 -0.81 | **FAIL: rejected** (wrong sign at every horizon). Run 2 cancelled per the two-run protocol |

@@ -38,6 +38,8 @@ from typing import NamedTuple
 
 import httpx
 
+from db.queries.raw_articles import get_articles_since
+from db.queries.raw_signals import get_latest_close, get_signals_since
 from pipeline.confidence.scorer import compute_confidence
 from pipeline.confidence.staleness import (
     _market_stale,
@@ -69,8 +71,6 @@ from pipeline.sources.influencer import fetch_influencer_signals
 from pipeline.sources.macro import fetch_macro_signals
 from pipeline.sources.market import fetch_market_signals
 from pipeline.sources.narrative import fetch_narrative_signals
-from scripts.db.queries.raw_articles import get_articles_since
-from scripts.db.queries.raw_signals import get_latest_close, get_signals_since
 
 _log = logging.getLogger(__name__)
 
@@ -464,7 +464,7 @@ async def compute_scored_state(
 
     ``_score_and_write`` calls this with the wall clock and the Redis state,
     then writes the result. Offline replays (scripts/backfill/replay_scores.py)
-    call it with a past ``now`` under ``scripts.db.queries.as_of.scoring_as_of``
+    call it with a past ``now`` under ``db.queries.as_of.scoring_as_of``
     and their own in-memory ``last_state`` chain, so nothing touches Redis.
     """
     ticker = ticker.upper()

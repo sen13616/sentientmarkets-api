@@ -21,14 +21,14 @@ import json
 import logging
 from datetime import datetime, timezone
 
+from db.queries.sentiment_history import get_latest
+from db.redis import get_redis
 from pipeline.confidence.staleness import (
     is_market_hours,
     last_session_close,
     next_session_open,
 )
 from pipeline.scoring.market_overview import PERCENTILE_KEY, XS_KEY
-from scripts.db.queries.sentiment_history import get_latest
-from scripts.db.redis import get_redis
 
 from .labels import score_to_label
 from .schemas import (

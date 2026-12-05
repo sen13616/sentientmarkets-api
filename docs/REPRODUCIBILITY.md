@@ -30,7 +30,7 @@ pytest -m integration
 
 ### The schema
 
-The full PostgreSQL schema lives in the numbered migrations under `scripts/migrations/` (`000_initial_schema.sql` base; `005`–`012` additive). [`docs/DATA_DICTIONARY.md`](DATA_DICTIONARY.md) walks through every column and ties it to the methodology. You do not need to actually apply the schema to inspect it.
+The full PostgreSQL schema lives in the numbered migrations under `db/migrations/` (`000_initial_schema.sql` base; `005`–`012` additive). [`docs/DATA_DICTIONARY.md`](DATA_DICTIONARY.md) walks through every column and ties it to the methodology. You do not need to actually apply the schema to inspect it.
 
 ### The methodology document
 
@@ -55,9 +55,9 @@ You can read these files in isolation. The README links each formula to the file
 
 The predictive-research workflow is itself reproducible and disciplined:
 
-- **Eval harness** — `scripts/eval/run.py` computes the calibration/IC/lead-lag/quintile scorecard from stored history (read-only) and gates releases against a committed baseline (`scripts/eval/baselines/`). The `--window research|holdout|all` flag enforces the frozen train/holdout split (`scripts/eval/HOLDOUT.md`).
+- **Eval harness** — `scripts/eval/run.py` computes the calibration/IC/lead-lag/quintile scorecard from stored history (read-only) and gates releases against a committed baseline (`scripts/eval/baselines/`). The `--window research|holdout|all` flag enforces the frozen train/holdout split (`docs/research/HOLDOUT.md`).
 - **Replay scorer** — `scripts/eval/replay.py` reconstructs counterfactual score series under candidate configs from stored sub-indices, validated by an identity check that reproduces stored history to rounding precision (`tests/test_replay.py` is the synthetic CI version).
-- **Experiment ledger** — `scripts/eval/EXPERIMENTS.md`: one row per configuration evaluated, pre-registration committed before results, verdicts per pre-registered criteria. The row count is the multiple-comparisons denominator.
+- **Experiment ledger** — `docs/research/EXPERIMENTS.md`: one row per configuration evaluated, pre-registration committed before results, verdicts per pre-registered criteria. The row count is the multiple-comparisons denominator.
 
 ---
 
@@ -78,8 +78,8 @@ Strategy tests run on exported, versioned snapshots (`python -m research.snapsho
 
 The pipeline ingests live market data, news articles, insider filings, and macroeconomic series from five third-party APIs (Alpha Vantage, Finnhub, FRED, FINRA REGSHO file feed, yfinance), persists them to a PostgreSQL database, and serves cached results from Redis. None of those components are mocked or stubbed in a way that runs locally without keys. Specifically:
 
-- **No SQLite or DuckDB fallback.** All queries are written against asyncpg with PostgreSQL-specific features (`ON CONFLICT`, `DISTINCT ON`, `JSONB`). `scripts/db/connection.py` reads `DATABASE_URL` and fails if unset.
-- **No in-memory Redis.** `scripts/db/redis.py` reads `REDIS_URL`.
+- **No SQLite or DuckDB fallback.** All queries are written against asyncpg with PostgreSQL-specific features (`ON CONFLICT`, `DISTINCT ON`, `JSONB`). `db/connection.py` reads `DATABASE_URL` and fails if unset.
+- **No in-memory Redis.** `db/redis.py` reads `REDIS_URL`.
 - **Score replay requires the production DB.** `scripts/eval/replay.py` can reconstruct counterfactual score series deterministically — but from *stored* per-tick sub-indices, so it needs read access to the production `sentiment_history`. Backfill scripts under `scripts/backfill/` seed historical raw data when first wiring up an environment, but they call live API endpoints and require keys.
 - **No public anonymized data dump.** The production database is on Railway; we do not currently publish a redacted snapshot. Reviewers who need to verify outputs against a sample of real data should request a snapshot directly.
 
@@ -99,8 +99,8 @@ A canonical `.env.example` lives at the repository root. Reviewers who want to a
 
 | Variable | Why required | Where it's read |
 |---|---|---|
-| `DATABASE_URL` | Postgres pool | `scripts/db/connection.py` |
-| `REDIS_URL` | Current-state cache + rate limiter | `scripts/db/redis.py` |
+| `DATABASE_URL` | Postgres pool | `db/connection.py` |
+| `REDIS_URL` | Current-state cache + rate limiter | `db/redis.py` |
 | `ALPHA_VANTAGE_KEY` | Narrative news + relevance scores | `pipeline/sources/narrative.py`, `pipeline/sources/macro.py`, `scripts/backfill/{ohlcv,etf}_backfill.py` |
 | `FINNHUB_KEY` | Narrative fallback + insider + analyst | `pipeline/sources/{narrative,influencer,macro}.py` |
 | `FRED_API_KEY` | Treasury yields + TED-substitute | `pipeline/sources/fred.py` |
@@ -121,7 +121,7 @@ The reading order I would recommend for a paper reviewer:
 2. **This file (`REPRODUCIBILITY.md`)** — what you can and cannot run.
 3. **[`METHODOLOGY.md`](../METHODOLOGY.md)** — the complete code-accurate methodology: every constant, formula, weight, schedule, threshold, with file references. The single most complete document in the repo.
 4. **[`docs/DATA_DICTIONARY.md`](DATA_DICTIONARY.md)** — every column in every table, tied back to the methodology.
-5. **[`scripts/eval/EXPERIMENTS.md`](../scripts/eval/EXPERIMENTS.md)** + **[`scripts/eval/HOLDOUT.md`](../scripts/eval/HOLDOUT.md)** — the pre-registered experiment ledger and the frozen holdout discipline governing all predictive-research claims.
+5. **[`docs/research/EXPERIMENTS.md`](research/EXPERIMENTS.md)** + **[`docs/research/HOLDOUT.md`](research/HOLDOUT.md)** — the pre-registered experiment ledger and the frozen holdout discipline governing all predictive-research claims.
 6. **[`CHANGELOG.md`](../CHANGELOG.md)** and **[`docs/history/nowcasting-refactor-2026-07.md`](history/nowcasting-refactor-2026-07.md)** — phase-by-phase history; the latter maps the 2026-07-21 nowcasting refactor to the external backtest study's findings.
 
 (The historical per-channel audit files `docs/audit_*` cited by earlier revisions of this note were local working documents from the Phase-1–5 reconciliation cycles; they are superseded by `METHODOLOGY.md` and are no longer shipped. Their four-state vocabulary — RESOLVED / ACCEPTED / OPEN / REGRESSION — survives in the deviations list below: ACCEPTED items are places where the deployed system deliberately differs from the paper text, e.g. the TED-substitute discussion in `pipeline/sources/fred.py`.)

@@ -34,7 +34,7 @@ async def test_health_uses_cached_lookup_not_direct_db():
         patch.object(
             health, "_lookup_tier", new_callable=AsyncMock, return_value="pro"
         ) as mock_lookup,
-        patch("scripts.db.queries.api_keys.get_key_tier", new_callable=AsyncMock) as mock_db,
+        patch("db.queries.api_keys.get_key_tier", new_callable=AsyncMock) as mock_db,
     ):
         result = await health.health(req)
 

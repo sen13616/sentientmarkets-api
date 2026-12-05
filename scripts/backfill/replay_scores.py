@@ -5,7 +5,7 @@ Score the empty 2026-09-17 13:42 → 2026-10-02 09:00 gap (scoring_tick was
 hung) "as of" each past tick, using the live scoring code:
 
   - every scoring-path read is bounded by the tick time
-    (scripts.db.queries.as_of.scoring_as_of), so nothing after t leaks in
+    (db.queries.as_of.scoring_as_of), so nothing after t leaks in
   - pipeline.orchestrator.compute_scored_state does the scoring, with the
     previous replayed state kept in memory in place of Redis (EMA chain,
     per-layer fallback)
@@ -88,18 +88,18 @@ _SETTINGS = (
     apply_settings(sys.argv[1:]) if __name__ == "__main__" else _settings_parser().parse_args([])
 )
 
-from pipeline.orchestrator import compute_scored_state  # noqa: E402
-from pipeline.persistence.pg_writer import persist_replay_row  # noqa: E402
-from pipeline.scheduler import SCORE_TICKER_TIMEOUT_S  # noqa: E402
-from scripts.db.connection import (  # noqa: E402
+from db.connection import (  # noqa: E402
     APP_COMMAND_TIMEOUT_S,
     close_pool,
     get_pool,
     init_pool,
 )
-from scripts.db.queries.as_of import scoring_as_of  # noqa: E402
-from scripts.db.queries.sentiment_history import get_baseline_scores  # noqa: E402
-from scripts.db.queries.universe import get_ticker_sector_map, get_universe_as_of  # noqa: E402
+from db.queries.as_of import scoring_as_of  # noqa: E402
+from db.queries.sentiment_history import get_baseline_scores  # noqa: E402
+from db.queries.universe import get_ticker_sector_map, get_universe_as_of  # noqa: E402
+from pipeline.orchestrator import compute_scored_state  # noqa: E402
+from pipeline.persistence.pg_writer import persist_replay_row  # noqa: E402
+from pipeline.scheduler import SCORE_TICKER_TIMEOUT_S  # noqa: E402
 
 _log = logging.getLogger("replay_scores")
 

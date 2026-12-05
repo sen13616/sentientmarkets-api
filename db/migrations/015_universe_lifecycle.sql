@@ -14,7 +14,7 @@
 -- sp500_added       S&P 500 "date added" for current members.
 --
 -- Nullable / constant-default columns → metadata-only ALTER, no rewrite.
--- Apply:  psql $DATABASE_URL < scripts/migrations/015_universe_lifecycle.sql
+-- Apply:  psql $DATABASE_URL < db/migrations/015_universe_lifecycle.sql
 -- ============================================================
 
 ALTER TABLE ticker_universe

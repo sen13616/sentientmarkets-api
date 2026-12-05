@@ -1,4 +1,4 @@
-"""E003 — holdout evaluation of insider_net_z_lag2 (rules: scripts/eval/HOLDOUT.md).
+"""E003 — holdout evaluation of insider_net_z_lag2 (rules: docs/research/HOLDOUT.md).
 
     python3 -m scripts.eval.experiments.e003_holdout --run 1 --confirm-holdout
 
@@ -23,7 +23,7 @@ from dotenv import load_dotenv
 
 load_dotenv(override=True)
 
-from scripts.db.connection import close_pool, get_pool  # noqa: E402
+from db.connection import close_pool, get_pool  # noqa: E402
 from scripts.eval import analyze, data  # noqa: E402
 from scripts.eval.run import _utc  # noqa: E402
 
@@ -137,7 +137,7 @@ async def _run(n: int) -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     summary.write_text(json.dumps(result, indent=2))
     print(json.dumps(result, indent=2))
-    print(f"\nLog this run in scripts/eval/HOLDOUT.md: {result['verdict']}")
+    print(f"\nLog this run in docs/research/HOLDOUT.md: {result['verdict']}")
     return 0
 
 

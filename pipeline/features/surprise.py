@@ -26,8 +26,8 @@ import logging
 import os
 from datetime import datetime, timedelta
 
+from db.queries.raw_articles import get_article_scores_between
 from pipeline.features.normalize import RollingZScorer
-from scripts.db.queries.raw_articles import get_article_scores_between
 
 _log = logging.getLogger(__name__)
 

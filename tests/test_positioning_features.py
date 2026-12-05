@@ -143,7 +143,7 @@ class FakeConn:
 
 
 async def test_insert_row_serializes_research_features():
-    from scripts.db.queries.sentiment_history import insert_row
+    from db.queries.sentiment_history import insert_row
 
     conn = FakeConn()
     await insert_row(
@@ -173,7 +173,7 @@ async def test_insert_row_serializes_research_features():
 
 
 async def test_insert_row_null_research_features_by_default():
-    from scripts.db.queries.sentiment_history import insert_row
+    from db.queries.sentiment_history import insert_row
 
     conn = FakeConn()
     await insert_row(

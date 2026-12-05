@@ -47,8 +47,8 @@ if _project_root not in sys.path:
     sys.path.insert(0, _project_root)
 load_dotenv(override=True)
 
+from db.connection import close_pool, get_pool, init_pool  # noqa: E402
 from pipeline.sources.macro import SECTOR_ETFS  # noqa: E402
-from scripts.db.connection import close_pool, get_pool, init_pool  # noqa: E402
 
 _log = logging.getLogger("update_universe")
 
@@ -334,7 +334,7 @@ async def run(dry_run: bool) -> dict:
             for table, where, params, _ in counts:
                 await conn.execute(f"DELETE FROM {table} WHERE {where}", *params)
 
-    from scripts.db.redis import close_redis, get_redis, init_redis
+    from db.redis import close_redis, get_redis, init_redis
 
     await init_redis()
     try:

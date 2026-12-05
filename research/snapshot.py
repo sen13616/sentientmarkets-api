@@ -153,7 +153,7 @@ def build_manifest(
 
 async def export(start: date, end: date, out_root: Path, ticks: bool = False) -> Path:
     """Run the read-only queries and write the snapshot directory."""
-    from scripts.db.connection import close_pool, get_pool, init_pool
+    from db.connection import close_pool, get_pool, init_pool
 
     t0 = datetime(start.year, start.month, start.day, tzinfo=UTC)
     t1 = datetime(end.year, end.month, end.day, tzinfo=UTC)

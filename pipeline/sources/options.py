@@ -4,7 +4,7 @@ pipeline/sources/options.py — daily options-flow snapshots (research data only
 Commissioned 2026-07-22. NOTHING reads these signals yet — no normalizer, no
 sub-index, no serving path. They accumulate in raw_signals as unbackfillable
 research raw material for a future registered experiment (~Sept 2026, see
-scripts/eval/EXPERIMENTS.md § Queued). All four types are in
+docs/research/EXPERIMENTS.md § Queued). All four types are in
 RESEARCH_RETAIN_SIGNAL_TYPES: never purged.
 
 Source: yfinance option chains (free, no key). One snapshot per ticker per
@@ -59,8 +59,8 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
+from db.queries.raw_signals import get_latest_close, insert_signals
 from pipeline.rate_limits import YF_OPTIONS_DELAY, YF_OPTIONS_SEM
-from scripts.db.queries.raw_signals import get_latest_close, insert_signals
 
 _log = logging.getLogger(__name__)
 

@@ -59,6 +59,22 @@ from apscheduler.triggers.cron import CronTrigger
 from tqdm import tqdm as _tqdm
 from tqdm.asyncio import tqdm as _atqdm
 
+from db.queries.api_keys import delete_expired_demo_keys
+from db.queries.price_snapshots import estimate_row_count as estimate_price_snapshot_rows
+from db.queries.raw_articles import (
+    purge_articles_before,
+    strip_article_text_before,
+)
+from db.queries.raw_signals import (
+    DERIVED_INTRADAY_SIGNAL_TYPES,
+    OHLCV_SIGNAL_TYPES,
+    QUOTE_SIGNAL_TYPES,
+    RESEARCH_RETAIN_SIGNAL_TYPES,
+    purge_signals_before,
+)
+from db.queries.sentiment_history import compact_drivers_before, get_baseline_scores
+from db.queries.universe import get_active_tickers, get_ticker_sector_map
+from db.redis import get_redis
 from pipeline.features.normalize import log_scoring_telemetry, reset_scoring_telemetry
 from pipeline.nlp.dedup import cluster_articles
 from pipeline.orchestrator import ScoreResult, _score_and_write
@@ -78,22 +94,6 @@ from pipeline.sources.market import fetch_market_signals, to_yahoo_symbol
 from pipeline.sources.narrative import fetch_narrative_signals
 from pipeline.sources.options import ingest_options
 from pipeline.sources.short_volume import ingest_short_volume
-from scripts.db.queries.api_keys import delete_expired_demo_keys
-from scripts.db.queries.price_snapshots import estimate_row_count as estimate_price_snapshot_rows
-from scripts.db.queries.raw_articles import (
-    purge_articles_before,
-    strip_article_text_before,
-)
-from scripts.db.queries.raw_signals import (
-    DERIVED_INTRADAY_SIGNAL_TYPES,
-    OHLCV_SIGNAL_TYPES,
-    QUOTE_SIGNAL_TYPES,
-    RESEARCH_RETAIN_SIGNAL_TYPES,
-    purge_signals_before,
-)
-from scripts.db.queries.sentiment_history import compact_drivers_before, get_baseline_scores
-from scripts.db.queries.universe import get_active_tickers, get_ticker_sector_map
-from scripts.db.redis import get_redis
 
 _log = logging.getLogger(__name__)
 
@@ -110,7 +110,7 @@ async def _get_cluster_telemetry(since_hours: float = 48.0) -> dict:
     Returns dict with keys: cross_source_clusters, same_source_clusters,
     largest_cluster_size.  Called after the clustering phase completes.
     """
-    from scripts.db.queries.raw_articles import get_cluster_source_breakdown
+    from db.queries.raw_articles import get_cluster_source_breakdown
 
     cross_source = 0
     same_source = 0
@@ -570,7 +570,7 @@ async def narrative_job() -> None:
     fetch_elapsed = time.monotonic() - t_start
 
     # ── Phase 2: Semantic clustering (Sprint 6, G-C6) ─────────────────────
-    from scripts.db.queries.raw_articles import count_unclustered_articles
+    from db.queries.raw_articles import count_unclustered_articles
 
     t_cluster_start = time.monotonic()
     total_clusters = 0
@@ -609,8 +609,8 @@ async def narrative_job() -> None:
     )
 
     # ── Phase 3: FinBERT scoring (Sprint A) ───────────────────────────────
+    from db.queries.raw_articles import get_unscored_articles, update_finbert_scores
     from pipeline.nlp.finbert import score_batch as finbert_score_batch
-    from scripts.db.queries.raw_articles import get_unscored_articles, update_finbert_scores
 
     t_finbert_start = time.monotonic()
     n_scored = 0

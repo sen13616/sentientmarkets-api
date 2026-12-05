@@ -2,7 +2,7 @@
 
     python3 -m scripts.eval.experiments.e003_holdout_preflight
 
-Reproduces the 2026-12-01 preflight table in scripts/eval/HOLDOUT.md (END is
+Reproduces the 2026-12-01 preflight table in docs/research/HOLDOUT.md (END is
 fixed for that reason). Read-only.
 """
 
@@ -16,11 +16,11 @@ from dotenv import load_dotenv
 
 load_dotenv(override=True)
 
+from db.connection import close_pool, get_pool  # noqa: E402
 from pipeline.features.positioning import (  # noqa: E402
     _INSIDER_LOOKBACK_DAYS,
     insider_net_z_from_daily,
 )
-from scripts.db.connection import close_pool, get_pool  # noqa: E402
 from scripts.eval import analyze, data  # noqa: E402
 
 START = datetime(2026, 7, 3, tzinfo=timezone.utc)

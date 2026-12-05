@@ -44,8 +44,8 @@ from fastapi.responses import JSONResponse
 
 from api.rate_limit import _INCR_WITH_TTL
 from api.routes.demo_key import _client_ip
+from db.redis import get_redis
 from pipeline.market_calendar import in_session, last_session_close
-from scripts.db.redis import get_redis
 
 _log = logging.getLogger(__name__)
 

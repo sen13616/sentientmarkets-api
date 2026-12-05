@@ -1,5 +1,5 @@
 """
-scripts/db/queries/raw_signals.py
+db/queries/raw_signals.py
 
 All raw_signals table operations. No raw SQL anywhere else in the codebase.
 """
@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from datetime import date, datetime, timezone
 
-from scripts.db.connection import get_pool
-from scripts.db.queries.as_of import cutoff
+from db.connection import get_pool
+from db.queries.as_of import cutoff
 
 
 async def get_signals_since(

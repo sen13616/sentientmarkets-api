@@ -108,7 +108,7 @@ External APIs ──► Ingestion jobs (data only) ──► PostgreSQL (raw_sig
   has a hard timeout, and every DB query has a command timeout, so a stuck call can't stall the
   pipeline.
 - **API** (`api/`): authenticated reads from Redis; per-key rate limiting via an atomic Redis script.
-- **Storage**: schema in numbered migrations ([`scripts/migrations/`](scripts/migrations/)), documented
+- **Storage**: schema in numbered migrations ([`db/migrations/`](db/migrations/)), documented
   column by column in [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIONARY.md). `sentiment_history`
   is never purged; raw signals follow a tiered retention policy (METHODOLOGY §14).
 
@@ -133,7 +133,7 @@ Running the full pipeline locally needs PostgreSQL, Redis and provider API keys.
 [`.env.example`](.env.example) to `.env` and fill it in. Then:
 
 ```bash
-for f in scripts/migrations/0*.sql; do psql "$DATABASE_URL" < "$f"; done
+for f in db/migrations/0*.sql; do psql "$DATABASE_URL" < "$f"; done
 python3 scripts/tools/update_universe.py       # seed the ticker universe
 python3 -m uvicorn main:app --reload
 ```
@@ -166,14 +166,16 @@ python -m research.run --snapshot data/snapshots/2026-10-06 \
 api/                 FastAPI service: auth, rate limiting, routes, response assembly
 pipeline/            Scoring engine: scheduler, sources, nlp, features, scoring,
                      confidence, explanation, persistence
-research/            Strategy-testing toolkit (snapshots, Strategy interface, backtester)
-scripts/
-  db/                asyncpg pool, Redis client, per-table query modules
+db/                  Data layer used by the live service: asyncpg pool, Redis client,
+                     per-table query modules
   migrations/        Numbered SQL schema migrations
-  eval/              Evaluation harness, experiment ledger, baselines
+research/            Strategy-testing toolkit (snapshots, Strategy interface, backtester)
+scripts/             Offline only; nothing here runs in the live service
+  eval/              Evaluation harness (release gate), experiment scripts, baselines
   backfill/          Historical loaders and offline repair/replay tools
   tools/             Operations tools (keys, universe, DB viewer); oneoff/ = finished migrations
-docs/                API reference, data dictionary, reproducibility notes, history
+docs/                API reference, data dictionary, reproducibility notes, research
+                     records (experiments, holdout), roadmap, history
 tests/               Unit tests (integration tests marked and deselected by default)
 main.py              App entrypoint (DB pool → Redis → scheduler)
 ```
@@ -185,8 +187,8 @@ main.py              App entrypoint (DB pool → Redis → scheduler)
 Production runs on [Railway](https://railway.app/) with managed PostgreSQL and Redis. The
 service's build and deploy settings are defined as code in `.railway/railway.ts` (Railway IaC;
 preview with `railway config plan`, apply with `railway config apply` after
-`npm install --prefix .railway`). The builder is still nixpacks (deprecated); the switch to
-Railpack is due by **2026-12-15**. `main` deploys automatically. **Apply any new migration before merging
+`npm install --prefix .railway`). The builder is Railpack; Python is pinned to 3.12 by
+`.python-version` (Railpack's default is newer, and `numpy==1.26.0` has no wheels for it). `main` deploys automatically. **Apply any new migration before merging
 code that depends on it.** The deploy health check is `/health`; monitor `/health/pipeline` for job schedules and
 score freshness.
 
@@ -201,7 +203,8 @@ score freshness.
 | [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIONARY.md) | Every table and column, and how to filter for research |
 | [`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md) | What a reviewer can reproduce, and how |
 | [`research/README.md`](research/README.md) | Strategy testing |
-| [`scripts/eval/EXPERIMENTS.md`](scripts/eval/EXPERIMENTS.md), [`HOLDOUT.md`](scripts/eval/HOLDOUT.md) | Research discipline |
+| [`docs/research/EXPERIMENTS.md`](docs/research/EXPERIMENTS.md), [`HOLDOUT.md`](docs/research/HOLDOUT.md) | Research discipline |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Open work: ops, research and docs items, with due dates |
 | [`CHANGELOG.md`](CHANGELOG.md) | Change history |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md) | Working on the code; reporting vulnerabilities |
 

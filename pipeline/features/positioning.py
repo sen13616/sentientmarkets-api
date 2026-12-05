@@ -136,7 +136,7 @@ async def compute_positioning_features(ticker: str, now: datetime) -> dict:
     Empty dict when nothing computed — the orchestrator then omits the
     research_features key entirely (no fabricated values in state).
     """
-    from scripts.db.queries.raw_signals import get_signal_history, get_signals_since
+    from db.queries.raw_signals import get_signal_history, get_signals_since
 
     features: dict[str, float] = {}
 

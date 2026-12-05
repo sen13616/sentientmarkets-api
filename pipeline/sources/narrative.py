@@ -30,6 +30,7 @@ import httpx
 from dotenv import load_dotenv
 from langdetect import LangDetectException, detect
 
+from db.queries.raw_articles import hash_exists, insert_article
 from pipeline.rate_limits import (
     AV_DELAY,
     AV_SEM,
@@ -37,7 +38,6 @@ from pipeline.rate_limits import (
     FINNHUB_SEM,
     guarded_get,
 )
-from scripts.db.queries.raw_articles import hash_exists, insert_article
 
 _log = logging.getLogger(__name__)
 

@@ -37,10 +37,10 @@ _project_root = str(Path(__file__).resolve().parent.parent.parent)
 if _project_root not in sys.path:
     sys.path.insert(0, _project_root)
 
+from db.connection import close_pool, get_pool, init_pool
+from db.queries.raw_signals import insert_signals
 from pipeline.market_calendar import is_session_day
 from pipeline.sources.short_volume import fetch_short_volume_for_date
-from scripts.db.connection import close_pool, get_pool, init_pool
-from scripts.db.queries.raw_signals import insert_signals
 
 _log = logging.getLogger(__name__)
 
@@ -210,7 +210,7 @@ async def backfill(
                     # CAUTION: blind INSERT — bypasses insert_signals()'s dedup guard
                     # (NOT EXISTS on ticker/signal_type/timestamp/value/source). Re-running
                     # this script can create duplicate rows; dedupe manually or port to
-                    # scripts.db.queries.raw_signals.insert_signals() before reuse.
+                    # db.queries.raw_signals.insert_signals() before reuse.
                     await conn.executemany(
                         """INSERT INTO raw_signals
                              (ticker, signal_type, value, source, upload_type, timestamp)

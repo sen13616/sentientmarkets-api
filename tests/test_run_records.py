@@ -163,10 +163,10 @@ def _narrative_patches(fetch_result, unscored):
             ),
         ),
         patch(
-            "scripts.db.queries.raw_articles.count_unclustered_articles",
+            "db.queries.raw_articles.count_unclustered_articles",
             AsyncMock(return_value=0),
         ),
-        patch("scripts.db.queries.raw_articles.get_unscored_articles", unscored),
+        patch("db.queries.raw_articles.get_unscored_articles", unscored),
     )
 
 

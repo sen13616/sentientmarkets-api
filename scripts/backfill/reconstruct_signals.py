@@ -67,6 +67,9 @@ if _project_root not in sys.path:
 
 load_dotenv(override=True)
 
+from db.connection import close_pool, get_pool, init_pool  # noqa: E402
+from db.queries.raw_signals import insert_signals, replace_signals  # noqa: E402
+from db.queries.universe import get_universe_as_of  # noqa: E402
 from pipeline.sources.macro import SECTOR_ETFS, _compute_etf_return_20d  # noqa: E402
 from pipeline.sources.market import (  # noqa: E402
     _compute_order_flow,
@@ -75,9 +78,6 @@ from pipeline.sources.market import (  # noqa: E402
     _compute_volume_ratio,
     to_yahoo_symbol,
 )
-from scripts.db.connection import close_pool, get_pool, init_pool  # noqa: E402
-from scripts.db.queries.raw_signals import insert_signals, replace_signals  # noqa: E402
-from scripts.db.queries.universe import get_universe_as_of  # noqa: E402
 
 _log = logging.getLogger("reconstruct_signals")
 
