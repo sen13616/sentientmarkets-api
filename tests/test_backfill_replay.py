@@ -2,7 +2,7 @@
 tests/test_backfill_replay.py
 
 News backfill + re-score after the 2026-08-10 → 10-02 outage:
-  - as-of cutoff on scoring-path queries (scripts/db/queries/as_of.py)
+  - as-of cutoff on scoring-path queries (db/queries/as_of.py)
   - compute_scored_state / _score_and_write split (live wrapper unchanged)
   - replay writer: sentiment_history only, tagged replay_run
   - windowed AV/Finnhub fetchers + the AV Note/Information warning
@@ -47,10 +47,10 @@ class TestAsOfCutoff:
         conn = MagicMock()
         conn.fetch = AsyncMock(return_value=[])
         with patch(
-            "scripts.db.queries.raw_signals.get_pool",
+            "db.queries.raw_signals.get_pool",
             new=AsyncMock(return_value=_mock_pool_with(conn)),
         ):
-            from scripts.db.queries.raw_signals import get_signals_since
+            from db.queries.raw_signals import get_signals_since
 
             await get_signals_since("AAPL", T - timedelta(hours=1), signal_types)
         return conn.fetch.call_args
@@ -61,7 +61,7 @@ class TestAsOfCutoff:
         assert call.args[1:] == ("AAPL", T - timedelta(hours=1), ["rsi_14"])
 
     async def test_signals_query_bounded_with_types(self):
-        from scripts.db.queries.as_of import scoring_as_of
+        from db.queries.as_of import scoring_as_of
 
         with scoring_as_of(T):
             call = await self._signals_since(["rsi_14"])
@@ -69,7 +69,7 @@ class TestAsOfCutoff:
         assert call.args[-1] == T
 
     async def test_signals_query_bounded_without_types(self):
-        from scripts.db.queries.as_of import scoring_as_of
+        from db.queries.as_of import scoring_as_of
 
         with scoring_as_of(T):
             call = await self._signals_since(None)
@@ -78,16 +78,16 @@ class TestAsOfCutoff:
         assert call.args[-1] == T
 
     async def test_signal_history_and_latest_close_bounded(self):
-        from scripts.db.queries.as_of import scoring_as_of
+        from db.queries.as_of import scoring_as_of
 
         conn = MagicMock()
         conn.fetch = AsyncMock(return_value=[])
         conn.fetchval = AsyncMock(return_value=None)
         with patch(
-            "scripts.db.queries.raw_signals.get_pool",
+            "db.queries.raw_signals.get_pool",
             new=AsyncMock(return_value=_mock_pool_with(conn)),
         ):
-            from scripts.db.queries.raw_signals import get_latest_close, get_signal_history
+            from db.queries.raw_signals import get_latest_close, get_signal_history
 
             await get_signal_history("AAPL", "rsi_14", limit=20)
             await get_latest_close("AAPL")
@@ -101,15 +101,15 @@ class TestAsOfCutoff:
         assert "AND timestamp <= $2" in _sql(conn.fetchval.call_args)
 
     async def test_articles_since_bounded(self):
-        from scripts.db.queries.as_of import scoring_as_of
+        from db.queries.as_of import scoring_as_of
 
         conn = MagicMock()
         conn.fetch = AsyncMock(return_value=[])
         with patch(
-            "scripts.db.queries.raw_articles.get_pool",
+            "db.queries.raw_articles.get_pool",
             new=AsyncMock(return_value=_mock_pool_with(conn)),
         ):
-            from scripts.db.queries.raw_articles import get_articles_since
+            from db.queries.raw_articles import get_articles_since
 
             await get_articles_since("AAPL", T - timedelta(days=3))
             assert "published_at <=" not in _sql(conn.fetch.call_args)
@@ -119,15 +119,15 @@ class TestAsOfCutoff:
         assert conn.fetch.call_args.args[-1] == T
 
     async def test_baseline_scores_measured_from_cutoff(self):
-        from scripts.db.queries.as_of import scoring_as_of
+        from db.queries.as_of import scoring_as_of
 
         conn = MagicMock()
         conn.fetch = AsyncMock(return_value=[])
         with patch(
-            "scripts.db.queries.sentiment_history.get_pool",
+            "db.queries.sentiment_history.get_pool",
             new=AsyncMock(return_value=_mock_pool_with(conn)),
         ):
-            from scripts.db.queries.sentiment_history import get_baseline_scores
+            from db.queries.sentiment_history import get_baseline_scores
 
             await get_baseline_scores()
             assert conn.fetch.call_args.args[-1] is None  # COALESCE($3, NOW()) → NOW()
@@ -139,7 +139,7 @@ class TestAsOfCutoff:
     async def test_cutoff_propagates_into_tasks_and_resets(self):
         import asyncio
 
-        from scripts.db.queries.as_of import cutoff, scoring_as_of
+        from db.queries.as_of import cutoff, scoring_as_of
 
         async def read():
             return cutoff()

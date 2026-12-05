@@ -41,8 +41,8 @@ async def test_get_ticker_sector_returns_seeded_value():
     conn.fetchval = AsyncMock(return_value="Information Technology")
     pool = _mock_pool_with(conn)
 
-    with patch("scripts.db.queries.universe.get_pool", new=AsyncMock(return_value=pool)):
-        from scripts.db.queries.universe import get_ticker_sector
+    with patch("db.queries.universe.get_pool", new=AsyncMock(return_value=pool)):
+        from db.queries.universe import get_ticker_sector
 
         sector = await get_ticker_sector("AAPL")
 
@@ -60,8 +60,8 @@ async def test_get_ticker_sector_returns_none_for_unseeded():
     conn.fetchval = AsyncMock(return_value=None)
     pool = _mock_pool_with(conn)
 
-    with patch("scripts.db.queries.universe.get_pool", new=AsyncMock(return_value=pool)):
-        from scripts.db.queries.universe import get_ticker_sector
+    with patch("db.queries.universe.get_pool", new=AsyncMock(return_value=pool)):
+        from db.queries.universe import get_ticker_sector
 
         sector = await get_ticker_sector("XYZ")
 
@@ -75,8 +75,8 @@ async def test_get_ticker_sector_returns_none_for_missing_ticker():
     conn.fetchval = AsyncMock(return_value=None)
     pool = _mock_pool_with(conn)
 
-    with patch("scripts.db.queries.universe.get_pool", new=AsyncMock(return_value=pool)):
-        from scripts.db.queries.universe import get_ticker_sector
+    with patch("db.queries.universe.get_pool", new=AsyncMock(return_value=pool)):
+        from db.queries.universe import get_ticker_sector
 
         sector = await get_ticker_sector("NOT_A_TICKER")
 
@@ -90,8 +90,8 @@ async def test_get_ticker_sector_uppercases_input():
     conn.fetchval = AsyncMock(return_value="Information Technology")
     pool = _mock_pool_with(conn)
 
-    with patch("scripts.db.queries.universe.get_pool", new=AsyncMock(return_value=pool)):
-        from scripts.db.queries.universe import get_ticker_sector
+    with patch("db.queries.universe.get_pool", new=AsyncMock(return_value=pool)):
+        from db.queries.universe import get_ticker_sector
 
         await get_ticker_sector("aapl")
 
@@ -115,8 +115,8 @@ async def test_get_ticker_sector_map_returns_dict():
     conn.fetch = AsyncMock(return_value=rows)
     pool = _mock_pool_with(conn)
 
-    with patch("scripts.db.queries.universe.get_pool", new=AsyncMock(return_value=pool)):
-        from scripts.db.queries.universe import get_ticker_sector_map
+    with patch("db.queries.universe.get_pool", new=AsyncMock(return_value=pool)):
+        from db.queries.universe import get_ticker_sector_map
 
         result = await get_ticker_sector_map()
 
@@ -134,8 +134,8 @@ async def test_get_ticker_sector_map_empty_when_no_rows():
     conn.fetch = AsyncMock(return_value=[])
     pool = _mock_pool_with(conn)
 
-    with patch("scripts.db.queries.universe.get_pool", new=AsyncMock(return_value=pool)):
-        from scripts.db.queries.universe import get_ticker_sector_map
+    with patch("db.queries.universe.get_pool", new=AsyncMock(return_value=pool)):
+        from db.queries.universe import get_ticker_sector_map
 
         result = await get_ticker_sector_map()
 
@@ -149,8 +149,8 @@ async def test_get_ticker_sector_map_filters_nulls_at_sql_level():
     conn.fetch = AsyncMock(return_value=[])
     pool = _mock_pool_with(conn)
 
-    with patch("scripts.db.queries.universe.get_pool", new=AsyncMock(return_value=pool)):
-        from scripts.db.queries.universe import get_ticker_sector_map
+    with patch("db.queries.universe.get_pool", new=AsyncMock(return_value=pool)):
+        from db.queries.universe import get_ticker_sector_map
 
         await get_ticker_sector_map()
 
@@ -178,8 +178,8 @@ async def test_get_all_tickers_includes_sector_field():
     conn.fetch = AsyncMock(return_value=rows)
     pool = _mock_pool_with(conn)
 
-    with patch("scripts.db.queries.universe.get_pool", new=AsyncMock(return_value=pool)):
-        from scripts.db.queries.universe import get_all_tickers
+    with patch("db.queries.universe.get_pool", new=AsyncMock(return_value=pool)):
+        from db.queries.universe import get_all_tickers
 
         items = await get_all_tickers()
 
@@ -203,8 +203,8 @@ async def test_get_all_tickers_sector_can_be_null():
     conn.fetch = AsyncMock(return_value=rows)
     pool = _mock_pool_with(conn)
 
-    with patch("scripts.db.queries.universe.get_pool", new=AsyncMock(return_value=pool)):
-        from scripts.db.queries.universe import get_all_tickers
+    with patch("db.queries.universe.get_pool", new=AsyncMock(return_value=pool)):
+        from db.queries.universe import get_all_tickers
 
         items = await get_all_tickers()
 

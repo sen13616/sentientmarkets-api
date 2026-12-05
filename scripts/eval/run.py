@@ -36,7 +36,7 @@ from dotenv import load_dotenv
 # stale DATABASE_URL may be exported in the shell — .env must win in scripts
 load_dotenv(override=True)
 
-from scripts.db.connection import close_pool  # noqa: E402
+from db.connection import close_pool  # noqa: E402
 from scripts.eval import analyze, data, intraday, scorecard
 
 # ---------------------------------------------------------------------------

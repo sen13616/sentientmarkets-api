@@ -50,13 +50,13 @@ OR (signal_type = ANY($3::text[]) AND timestamp < $4)
 async def backfill(out_path: str, dry_run: bool) -> None:
     import asyncpg
 
-    from pipeline.scheduler import DERIVED_RETENTION_DAYS, QUOTE_RETENTION_DAYS
-    from scripts.db.connection import close_pool, init_pool
-    from scripts.db.queries.raw_signals import (
+    from db.connection import close_pool, init_pool
+    from db.queries.raw_signals import (
         DERIVED_INTRADAY_SIGNAL_TYPES,
         QUOTE_SIGNAL_TYPES,
         purge_signals_before,
     )
+    from pipeline.scheduler import DERIVED_RETENTION_DAYS, QUOTE_RETENTION_DAYS
 
     now = datetime.now(timezone.utc)
     derived_cutoff = now - timedelta(days=DERIVED_RETENTION_DAYS)

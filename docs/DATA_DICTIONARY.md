@@ -5,7 +5,7 @@
 
 This document maps every column in the production schema to the methodology it implements. Use it as a Rosetta stone when reading the paper alongside the code.
 
-The schema is defined across the numbered migrations in [`scripts/migrations/`](../scripts/migrations/):
+The schema is defined across the numbered migrations in [`db/migrations/`](../db/migrations/):
 
 - `000_initial_schema.sql` — base tables
 - `005_add_company_name.sql`, `006_add_smoothed_score.sql`, `007_finbert_columns.sql`, `008_add_ticker_sector.sql`
@@ -30,7 +30,7 @@ Apply order: `000` first, then `005`–`016` in numeric order. All migrations af
 
 **No `UNIQUE` constraint, no primary key** (since 2026-07-20 — `raw_signals_pkey` dropped for storage; the `id` column remains but nothing queries by it). Per-tick deduplication is done at write time via a `NOT EXISTS` guard on the natural key `(ticker, signal_type, timestamp, value, source)` in `insert_signals()`. The two indexes (`idx_raw_signals_lookup`, `idx_raw_signals_ticker_ts`) make these checks cheap.
 
-**Retention tiers** (`retention_job`, daily 03:30 UTC): OHLCV > 365 d; derived intraday signals > 45 d; quote telemetry > 14 d; everything else > 90 d — **except `RESEARCH_RETAIN_SIGNAL_TYPES`, which are never purged** (`short_volume_*`, `insider_net_shares`, `analyst_buy_pct`, `analyst_target_price`, `analyst_eps_estimate_mean`, and the four options snapshot types — unbackfillable research raw material; see `scripts/db/queries/raw_signals.py`).
+**Retention tiers** (`retention_job`, daily 03:30 UTC): OHLCV > 365 d; derived intraday signals > 45 d; quote telemetry > 14 d; everything else > 90 d — **except `RESEARCH_RETAIN_SIGNAL_TYPES`, which are never purged** (`short_volume_*`, `insider_net_shares`, `analyst_buy_pct`, `analyst_target_price`, `analyst_eps_estimate_mean`, and the four options snapshot types — unbackfillable research raw material; see `db/queries/raw_signals.py`).
 
 | Column | Type | Nullable | Meaning |
 |---|---|---|---|

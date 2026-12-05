@@ -9,7 +9,7 @@
 --
 -- APPLIED in production 2026-07-22 (columns key_type/expires_at and
 -- idx_api_keys_demo_expiry are live). Re-apply on any fresh DB via psql:
---   psql $DATABASE_URL < scripts/migrations/013_demo_keys.sql
+--   psql $DATABASE_URL < db/migrations/013_demo_keys.sql
 -- ============================================================
 
 ALTER TABLE api_keys

@@ -1,5 +1,5 @@
 """
-scripts/db/queries/api_keys.py
+db/queries/api_keys.py
 
 Lookup and update operations for the api_keys table.
 
@@ -16,7 +16,7 @@ from __future__ import annotations
 import os
 from datetime import datetime
 
-from scripts.db.connection import get_pool
+from db.connection import get_pool
 
 DEMO_KEY_TTL_DAYS = int(os.getenv("DEMO_KEY_TTL_DAYS", "7"))
 

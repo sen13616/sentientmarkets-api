@@ -30,7 +30,7 @@ pytest -m integration
 
 ### The schema
 
-The full PostgreSQL schema lives in the numbered migrations under `scripts/migrations/` (`000_initial_schema.sql` base; `005`–`012` additive). [`docs/DATA_DICTIONARY.md`](DATA_DICTIONARY.md) walks through every column and ties it to the methodology. You do not need to actually apply the schema to inspect it.
+The full PostgreSQL schema lives in the numbered migrations under `db/migrations/` (`000_initial_schema.sql` base; `005`–`012` additive). [`docs/DATA_DICTIONARY.md`](DATA_DICTIONARY.md) walks through every column and ties it to the methodology. You do not need to actually apply the schema to inspect it.
 
 ### The methodology document
 
@@ -78,8 +78,8 @@ Strategy tests run on exported, versioned snapshots (`python -m research.snapsho
 
 The pipeline ingests live market data, news articles, insider filings, and macroeconomic series from five third-party APIs (Alpha Vantage, Finnhub, FRED, FINRA REGSHO file feed, yfinance), persists them to a PostgreSQL database, and serves cached results from Redis. None of those components are mocked or stubbed in a way that runs locally without keys. Specifically:
 
-- **No SQLite or DuckDB fallback.** All queries are written against asyncpg with PostgreSQL-specific features (`ON CONFLICT`, `DISTINCT ON`, `JSONB`). `scripts/db/connection.py` reads `DATABASE_URL` and fails if unset.
-- **No in-memory Redis.** `scripts/db/redis.py` reads `REDIS_URL`.
+- **No SQLite or DuckDB fallback.** All queries are written against asyncpg with PostgreSQL-specific features (`ON CONFLICT`, `DISTINCT ON`, `JSONB`). `db/connection.py` reads `DATABASE_URL` and fails if unset.
+- **No in-memory Redis.** `db/redis.py` reads `REDIS_URL`.
 - **Score replay requires the production DB.** `scripts/eval/replay.py` can reconstruct counterfactual score series deterministically — but from *stored* per-tick sub-indices, so it needs read access to the production `sentiment_history`. Backfill scripts under `scripts/backfill/` seed historical raw data when first wiring up an environment, but they call live API endpoints and require keys.
 - **No public anonymized data dump.** The production database is on Railway; we do not currently publish a redacted snapshot. Reviewers who need to verify outputs against a sample of real data should request a snapshot directly.
 
@@ -99,8 +99,8 @@ A canonical `.env.example` lives at the repository root. Reviewers who want to a
 
 | Variable | Why required | Where it's read |
 |---|---|---|
-| `DATABASE_URL` | Postgres pool | `scripts/db/connection.py` |
-| `REDIS_URL` | Current-state cache + rate limiter | `scripts/db/redis.py` |
+| `DATABASE_URL` | Postgres pool | `db/connection.py` |
+| `REDIS_URL` | Current-state cache + rate limiter | `db/redis.py` |
 | `ALPHA_VANTAGE_KEY` | Narrative news + relevance scores | `pipeline/sources/narrative.py`, `pipeline/sources/macro.py`, `scripts/backfill/{ohlcv,etf}_backfill.py` |
 | `FINNHUB_KEY` | Narrative fallback + insider + analyst | `pipeline/sources/{narrative,influencer,macro}.py` |
 | `FRED_API_KEY` | Treasury yields + TED-substitute | `pipeline/sources/fred.py` |

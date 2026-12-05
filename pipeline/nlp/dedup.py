@@ -38,7 +38,7 @@ import logging
 import uuid
 from datetime import datetime
 
-from scripts.db.queries.raw_articles import get_unclustered_articles, set_cluster_ids
+from db.queries.raw_articles import get_unclustered_articles, set_cluster_ids
 
 _log = logging.getLogger(__name__)
 

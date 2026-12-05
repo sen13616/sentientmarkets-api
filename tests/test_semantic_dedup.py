@@ -348,7 +348,7 @@ class TestGetArticlesSinceDedup:
         """
         import inspect
 
-        from scripts.db.queries.raw_articles import get_articles_since
+        from db.queries.raw_articles import get_articles_since
 
         source = inspect.getsource(get_articles_since)
 
@@ -365,7 +365,7 @@ class TestGetArticlesSinceDedup:
         """
         import inspect
 
-        from scripts.db.queries.raw_articles import get_articles_since
+        from db.queries.raw_articles import get_articles_since
 
         source = inspect.getsource(get_articles_since)
         assert "DISTINCT ON" in source, "get_articles_since must use DISTINCT ON for cluster dedup"
@@ -388,7 +388,7 @@ class TestGetArticlesSinceDedup:
         """
         import inspect
 
-        from scripts.db.queries.raw_articles import get_articles_since
+        from db.queries.raw_articles import get_articles_since
 
         source = inspect.getsource(get_articles_since)
 
@@ -408,7 +408,7 @@ class TestGetArticlesSinceDedup:
         """get_articles_since returns dicts with the expected keys."""
         import inspect
 
-        from scripts.db.queries.raw_articles import get_articles_since
+        from db.queries.raw_articles import get_articles_since
 
         source = inspect.getsource(get_articles_since)
         # Must select these columns for score_narrative_signals compatibility
@@ -458,13 +458,13 @@ class TestNarrativeJobClustering:
             patch("pipeline.scheduler.cluster_articles", side_effect=_mock_cluster),
             patch("pipeline.scheduler._record_run", new_callable=AsyncMock),
             patch(
-                "scripts.db.queries.raw_articles.count_unclustered_articles",
+                "db.queries.raw_articles.count_unclustered_articles",
                 new_callable=AsyncMock,
                 return_value=0,
             ),
             # Phase 3 (FinBERT) must not reach a real database.
             patch(
-                "scripts.db.queries.raw_articles.get_unscored_articles",
+                "db.queries.raw_articles.get_unscored_articles",
                 new_callable=AsyncMock,
                 return_value=[],
             ),
@@ -512,13 +512,13 @@ class TestNarrativeJobClustering:
             patch("pipeline.scheduler.cluster_articles", side_effect=_mock_cluster),
             patch("pipeline.scheduler._record_run", new_callable=AsyncMock),
             patch(
-                "scripts.db.queries.raw_articles.count_unclustered_articles",
+                "db.queries.raw_articles.count_unclustered_articles",
                 new_callable=AsyncMock,
                 return_value=0,
             ),
             # Phase 3 (FinBERT) must not reach a real database.
             patch(
-                "scripts.db.queries.raw_articles.get_unscored_articles",
+                "db.queries.raw_articles.get_unscored_articles",
                 new_callable=AsyncMock,
                 return_value=[],
             ),
@@ -576,7 +576,7 @@ class TestDedupTelemetry:
             patch("pipeline.scheduler.cluster_articles", side_effect=_mock_cluster),
             patch("pipeline.scheduler._record_run", new_callable=AsyncMock),
             patch(
-                "scripts.db.queries.raw_articles.count_unclustered_articles",
+                "db.queries.raw_articles.count_unclustered_articles",
                 new_callable=AsyncMock,
                 return_value=5,
             ),
@@ -590,7 +590,7 @@ class TestDedupTelemetry:
                 },
             ),
             patch(
-                "scripts.db.queries.raw_articles.get_unscored_articles",
+                "db.queries.raw_articles.get_unscored_articles",
                 new_callable=AsyncMock,
                 return_value=[],
             ),

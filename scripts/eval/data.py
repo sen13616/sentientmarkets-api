@@ -1,7 +1,7 @@
 """Read-only DB loaders for the eval harness.
 
 All loaders return pandas DataFrames and use the shared asyncpg pool. They are
-deliberately separate from scripts/db/queries/* — eval queries are bulk,
+deliberately separate from db/queries/* — eval queries are bulk,
 analytical, and must never leak into the production query modules.
 """
 
@@ -11,7 +11,7 @@ from datetime import datetime
 
 import pandas as pd
 
-from scripts.db.connection import get_pool
+from db.connection import get_pool
 
 _SENTIMENT_COLS = (
     "ticker, timestamp, composite_score, composite_score_smoothed, "

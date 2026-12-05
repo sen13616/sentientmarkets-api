@@ -1,5 +1,5 @@
 """
-scripts/db/queries/sentiment_history.py
+db/queries/sentiment_history.py
 
 All sentiment_history table operations.
 
@@ -16,8 +16,8 @@ from datetime import datetime
 
 import asyncpg
 
-from scripts.db.connection import get_pool
-from scripts.db.queries.as_of import cutoff
+from db.connection import get_pool
+from db.queries.as_of import cutoff
 
 
 async def insert_row(

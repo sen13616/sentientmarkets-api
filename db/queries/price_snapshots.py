@@ -1,5 +1,5 @@
 """
-scripts/db/queries/price_snapshots.py
+db/queries/price_snapshots.py
 
 All price_snapshots table operations.
 
@@ -13,7 +13,7 @@ from datetime import datetime
 
 import asyncpg
 
-from scripts.db.connection import get_pool
+from db.connection import get_pool
 
 
 async def estimate_row_count() -> int:

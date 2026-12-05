@@ -13,7 +13,7 @@
 -- ambiguous (live catch-up vs backfill) and stay NULL; their latency is
 -- at most ~4 days.
 --
--- Apply:  psql $DATABASE_URL < scripts/migrations/016_article_ingest_run.sql
+-- Apply:  psql $DATABASE_URL < db/migrations/016_article_ingest_run.sql
 -- ============================================================
 
 ALTER TABLE raw_articles

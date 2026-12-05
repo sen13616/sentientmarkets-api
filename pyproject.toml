@@ -29,7 +29,7 @@ ignore = [
 "scripts/**" = ["E402"]           # CLI scripts set sys.path / load .env before imports
 
 [tool.ruff.lint.isort]
-known-first-party = ["api", "pipeline", "scripts", "research"]
+known-first-party = ["api", "db", "pipeline", "scripts", "research"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

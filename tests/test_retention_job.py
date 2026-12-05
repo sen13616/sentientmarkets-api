@@ -16,7 +16,7 @@ from unittest.mock import AsyncMock, patch
 
 def test_ohlcv_signal_types_cover_market_layer():
     """OHLCV_SIGNAL_TYPES must include every yf_* and ohlcv_* type written by the pipeline."""
-    from scripts.db.queries.raw_signals import OHLCV_SIGNAL_TYPES
+    from db.queries.raw_signals import OHLCV_SIGNAL_TYPES
 
     expected = {
         "yf_open",
@@ -58,7 +58,7 @@ def test_retention_constants():
 
 def test_tier_signal_type_lists():
     """Tier lists must cover exactly the intended types (guards against drift)."""
-    from scripts.db.queries.raw_signals import (
+    from db.queries.raw_signals import (
         DERIVED_INTRADAY_SIGNAL_TYPES,
         OHLCV_SIGNAL_TYPES,
         QUOTE_SIGNAL_TYPES,
@@ -85,7 +85,7 @@ def test_tier_signal_type_lists():
 def test_research_retain_signal_types():
     """Research-retained types (never purged) cover FINRA short volume + insider,
     and are disjoint from every purge tier."""
-    from scripts.db.queries.raw_signals import (
+    from db.queries.raw_signals import (
         DERIVED_INTRADAY_SIGNAL_TYPES,
         OHLCV_SIGNAL_TYPES,
         QUOTE_SIGNAL_TYPES,
@@ -123,17 +123,17 @@ def test_retention_job_registered():
 
 async def test_retention_job_calls_purges_with_correct_cutoffs():
     """retention_job calls the four tiered purges with cutoffs derived from now()."""
+    from db.queries.raw_signals import (
+        DERIVED_INTRADAY_SIGNAL_TYPES,
+        OHLCV_SIGNAL_TYPES,
+        QUOTE_SIGNAL_TYPES,
+    )
     from pipeline.scheduler import (
         ARTICLE_RETENTION_DAYS,
         DERIVED_RETENTION_DAYS,
         OHLCV_RETENTION_DAYS,
         QUOTE_RETENTION_DAYS,
         SIGNAL_RETENTION_DAYS,
-    )
-    from scripts.db.queries.raw_signals import (
-        DERIVED_INTRADAY_SIGNAL_TYPES,
-        OHLCV_SIGNAL_TYPES,
-        QUOTE_SIGNAL_TYPES,
     )
 
     fixed_now = datetime(2026, 5, 16, 12, 0, tzinfo=timezone.utc)
@@ -189,7 +189,7 @@ async def test_retention_job_calls_purges_with_correct_cutoffs():
 
     # Catch-all purge: cutoff at -90d, excludes ALL tiered lists AND the
     # research-retained types (never purged)
-    from scripts.db.queries.raw_signals import RESEARCH_RETAIN_SIGNAL_TYPES
+    from db.queries.raw_signals import RESEARCH_RETAIN_SIGNAL_TYPES
 
     assert other_call.args[0] == fixed_now - timedelta(days=SIGNAL_RETENTION_DAYS)
     assert other_call.args[1] == (

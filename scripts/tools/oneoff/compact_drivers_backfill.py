@@ -48,9 +48,9 @@ WHERE timestamp < $1 AND jsonb_typeof(top_drivers->0) = 'object'
 async def backfill(out_path: str, dry_run: bool) -> None:
     import asyncpg
 
+    from db.connection import close_pool, init_pool
+    from db.queries.sentiment_history import compact_drivers_before
     from pipeline.scheduler import DRIVER_COMPACT_DAYS
-    from scripts.db.connection import close_pool, init_pool
-    from scripts.db.queries.sentiment_history import compact_drivers_before
 
     cutoff = datetime.now(timezone.utc) - timedelta(days=DRIVER_COMPACT_DAYS)
     dsn = os.environ["DATABASE_URL"].replace("postgresql+asyncpg://", "postgresql://")

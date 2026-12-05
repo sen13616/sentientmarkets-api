@@ -52,15 +52,15 @@ if _project_root not in sys.path:
 # Must precede the narrative import, which reads the API keys at import time.
 load_dotenv(override=True)
 
+from db.connection import close_pool, init_pool  # noqa: E402
+from db.queries import raw_articles as ra  # noqa: E402
+from db.queries.universe import get_universe_as_of  # noqa: E402
 from pipeline.sources.narrative import (  # noqa: E402
     AVLimitError,
     _detect_language,
     fetch_av_news_window,
     fetch_finnhub_news_window,
 )
-from scripts.db.connection import close_pool, init_pool  # noqa: E402
-from scripts.db.queries import raw_articles as ra  # noqa: E402
-from scripts.db.queries.universe import get_universe_as_of  # noqa: E402
 
 _log = logging.getLogger("news_backfill")
 

@@ -43,10 +43,10 @@ class TestHistoryQueries:
         conn.fetch = AsyncMock(return_value=[])
         conn.fetchval = AsyncMock(return_value=None)
         with patch(
-            "scripts.db.queries.raw_signals.get_pool",
+            "db.queries.raw_signals.get_pool",
             new=AsyncMock(return_value=_mock_pool_with(conn)),
         ):
-            import scripts.db.queries.raw_signals as rs
+            import db.queries.raw_signals as rs
 
             await getattr(rs, fn_name)(*args, **kwargs)
         return conn
@@ -186,7 +186,7 @@ def test_15m_partial_bars_and_type_filter():
 
 
 async def test_replace_signals_deletes_then_inserts_in_one_transaction():
-    import scripts.db.queries.raw_signals as q
+    import db.queries.raw_signals as q
 
     conn = MagicMock()
     conn.execute = AsyncMock(return_value="DELETE 7")

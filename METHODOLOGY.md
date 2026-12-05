@@ -142,7 +142,7 @@ future registered experiment.
   narrative run). Stored per article:
   `finbert_score = P(positive) − P(negative)` ∈ [−1, +1], plus the three class
   probabilities (`finbert_pos/neg/neu`).
-- **Cluster collapse at scoring time** (`scripts/db/queries/raw_articles.py`
+- **Cluster collapse at scoring time** (`db/queries/raw_articles.py`
   `get_articles_since`): `DISTINCT ON (COALESCE(event_cluster_id, id::text))` ordered by
   `relevance_score DESC NULLS LAST, published_at DESC` — i.e. one article per event
   cluster, the **highest-relevance** one, and only rows with a non-null `finbert_score`.

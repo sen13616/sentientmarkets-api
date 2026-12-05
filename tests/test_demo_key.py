@@ -25,7 +25,7 @@ from fastapi.security import HTTPAuthorizationCredentials
 from fastapi.testclient import TestClient
 from starlette.middleware.cors import CORSMiddleware
 
-import scripts.db.queries.api_keys as api_keys_queries
+import db.queries.api_keys as api_keys_queries
 from api.auth import authenticate
 from api.routes.demo_key import (
     CORS_ORIGIN_REGEX,

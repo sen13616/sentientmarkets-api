@@ -33,13 +33,13 @@ from datetime import datetime, timedelta, timezone
 import httpx
 from dotenv import load_dotenv
 
-from pipeline.confidence.staleness import is_market_hours
-from pipeline.rate_limits import YF_INFO_SEM
-from scripts.db.queries.raw_signals import (
+from db.queries.raw_signals import (
     get_close_history,
     get_volume_history,
     insert_signals,
 )
+from pipeline.confidence.staleness import is_market_hours
+from pipeline.rate_limits import YF_INFO_SEM
 
 _log = logging.getLogger(__name__)
 

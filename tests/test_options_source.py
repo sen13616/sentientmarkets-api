@@ -160,7 +160,7 @@ class TestDerivation:
 
 class TestRegistration:
     def test_signal_types_research_retained(self):
-        from scripts.db.queries.raw_signals import RESEARCH_RETAIN_SIGNAL_TYPES
+        from db.queries.raw_signals import RESEARCH_RETAIN_SIGNAL_TYPES
 
         assert set(OPTIONS_SIGNAL_TYPES) <= set(RESEARCH_RETAIN_SIGNAL_TYPES)
 

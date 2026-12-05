@@ -5,7 +5,7 @@ One-off cleanup of historical duplicate rows in raw_signals.
 
 Duplicates are rows sharing the natural key (ticker, signal_type, timestamp,
 value, source) — the same key the NOT EXISTS insert guard in
-scripts/db/queries/raw_signals.py enforces go-forward. For each duplicate
+db/queries/raw_signals.py enforces go-forward. For each duplicate
 group the lowest-id row is kept; the rest are archived to a gzipped CSV and
 then deleted in batches.
 

@@ -25,7 +25,7 @@ from dotenv import load_dotenv
 
 load_dotenv(override=True)
 
-from scripts.db.connection import close_pool  # noqa: E402
+from db.connection import close_pool  # noqa: E402
 from scripts.eval import analyze, data  # noqa: E402
 
 

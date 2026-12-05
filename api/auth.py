@@ -29,8 +29,8 @@ import hashlib
 from fastapi import HTTPException, Security
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-from scripts.db.queries.api_keys import get_key_tier, get_key_tier_readonly
-from scripts.db.redis import get_redis
+from db.queries.api_keys import get_key_tier, get_key_tier_readonly
+from db.redis import get_redis
 
 _bearer = HTTPBearer(auto_error=False)
 

@@ -11,7 +11,7 @@
 -- scores). Nullable with no default → metadata-only ALTER, no table rewrite.
 --
 -- Apply via psql:
---   psql $DATABASE_URL < scripts/migrations/014_replay_run.sql
+--   psql $DATABASE_URL < db/migrations/014_replay_run.sql
 -- ============================================================
 
 ALTER TABLE sentiment_history

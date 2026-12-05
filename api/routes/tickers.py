@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends
 
 from api.rate_limit import rate_limited
 from api.response.schemas import TickerItem, TickersResponse
-from scripts.db.queries.universe import get_all_tickers
+from db.queries.universe import get_all_tickers
 
 router = APIRouter()
 

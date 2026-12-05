@@ -33,8 +33,8 @@ from pydantic import BaseModel
 from api.auth import _hash_token
 from api.rate_limit import _INCR_WITH_TTL, _LIMITS
 from api.response.schemas import DemoKeyResponse, ErrorResponse
-from scripts.db.queries.api_keys import extend_demo_key, insert_demo_key
-from scripts.db.redis import get_redis
+from db.queries.api_keys import extend_demo_key, insert_demo_key
+from db.redis import get_redis
 
 _log = logging.getLogger(__name__)
 

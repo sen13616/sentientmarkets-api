@@ -38,7 +38,7 @@ ruff check . && ruff format --check .
 
   The harness reads served history, so it can't preview an undeployed change. Measure after
   deploying, and re-baseline if the intended movement passes review (`scripts/eval/baselines/README.md`).
-- **Migrations before code.** Apply a new `scripts/migrations/0NN_*.sql` to production *before*
+- **Migrations before code.** Apply a new `db/migrations/0NN_*.sql` to production *before*
   merging code that reads or writes its columns. Migrations must be additive and idempotent
   (`ADD COLUMN IF NOT EXISTS`).
 - **Never rewrite history tables.** `sentiment_history` and `price_snapshots` are append-only
@@ -57,4 +57,4 @@ removing it from git does not make it safe. See [`SECURITY.md`](SECURITY.md).
 
 `ruff` is configured in `pyproject.toml` (lint rules E, F, W, I, B, UP; line length 100).
 Match the surrounding code's comment density and naming. Every SQL query lives in
-`scripts/db/queries/`, except the read-only analytical loaders in `scripts/eval/` and `research/`.
+`db/queries/`, except the read-only analytical loaders in `scripts/eval/` and `research/`.

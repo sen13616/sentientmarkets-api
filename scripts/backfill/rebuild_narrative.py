@@ -57,6 +57,8 @@ if __name__ == "__main__":
     os.environ["EMA_HALF_LIFE_HOURS"] = "2"
     os.environ["ENABLE_NARRATIVE_SURPRISE"] = "1"
 
+from db.connection import close_pool, get_pool, init_pool  # noqa: E402
+from db.queries.universe import get_universe_as_of  # noqa: E402
 from pipeline.confidence.scorer import LOW_VOLUME_THRESHOLD, compute_confidence  # noqa: E402
 from pipeline.confidence.staleness import STALENESS_THRESHOLDS, check_staleness  # noqa: E402
 from pipeline.features import surprise  # noqa: E402
@@ -67,8 +69,6 @@ from pipeline.scoring.driver_codec import compact_drivers, expand_drivers, is_co
 from pipeline.scoring.drivers import extract_drivers  # noqa: E402
 from pipeline.scoring.ema import compute_ema  # noqa: E402
 from pipeline.scoring.subindices import SubIndexResult, compute_sub_index  # noqa: E402
-from scripts.db.connection import close_pool, get_pool, init_pool  # noqa: E402
-from scripts.db.queries.universe import get_universe_as_of  # noqa: E402
 
 _log = logging.getLogger("rebuild_narrative")
 

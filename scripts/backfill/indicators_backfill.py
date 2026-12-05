@@ -25,7 +25,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from scripts.db.connection import close_pool, get_pool, init_pool
+from db.connection import close_pool, get_pool, init_pool
 
 # --------------------------------------------------------------------------- #
 # RSI computation                                                               #
@@ -124,7 +124,7 @@ async def _insert_rsi_rows(rows: list[tuple]) -> None:
         # CAUTION: blind INSERT — bypasses insert_signals()'s dedup guard
         # (NOT EXISTS on ticker/signal_type/timestamp/value/source). Re-running
         # this script can create duplicate rows; dedupe manually or port to
-        # scripts.db.queries.raw_signals.insert_signals() before reuse.
+        # db.queries.raw_signals.insert_signals() before reuse.
         await conn.executemany(
             """
             INSERT INTO raw_signals

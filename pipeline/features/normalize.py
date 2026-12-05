@@ -547,7 +547,7 @@ async def score_market_signals(
     raw    : rows from get_signals_since() — keys: signal_type, value, source, timestamp.
     now    : reference time for time decay.
     """
-    from scripts.db.queries.raw_signals import get_signal_history
+    from db.queries.raw_signals import get_signal_history
 
     result: list[dict] = []
 
@@ -720,7 +720,7 @@ async def score_influencer_signals(
     current_price : Latest close price, used to score analyst_target_price.
                     If None, analyst_target_price signals are skipped.
     """
-    from scripts.db.queries.raw_signals import get_signal_history
+    from db.queries.raw_signals import get_signal_history
 
     result: list[dict] = []
 
@@ -897,8 +897,8 @@ async def score_macro_signals(
              corresponding to the ticker's sector
     now    : scoring tick wall-clock time
     """
+    from db.queries.raw_signals import get_signal_history
     from pipeline.sources.macro import SECTOR_ETFS
-    from scripts.db.queries.raw_signals import get_signal_history
 
     result: list[dict] = []
 

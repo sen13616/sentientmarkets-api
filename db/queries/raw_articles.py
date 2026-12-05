@@ -1,5 +1,5 @@
 """
-scripts/db/queries/raw_articles.py
+db/queries/raw_articles.py
 
 All raw_articles table operations. No raw SQL anywhere else in the codebase.
 """
@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-from scripts.db.connection import get_pool
-from scripts.db.queries.as_of import cutoff
+from db.connection import get_pool
+from db.queries.as_of import cutoff
 
 
 async def hash_exists(ticker: str, content_hash: str) -> bool:

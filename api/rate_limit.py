@@ -34,7 +34,7 @@ from fastapi import Depends, HTTPException, Security
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from api.auth import authenticate
-from scripts.db.redis import get_redis
+from db.redis import get_redis
 
 _log = logging.getLogger(__name__)
 

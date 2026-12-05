@@ -40,10 +40,10 @@ class TestUniverseQueries:
         conn = MagicMock()
         conn.fetch = AsyncMock(return_value=[{"ticker": "AAPL"}])
         with patch(
-            "scripts.db.queries.universe.get_pool",
+            "db.queries.universe.get_pool",
             new=AsyncMock(return_value=_mock_pool_with(conn)),
         ):
-            import scripts.db.queries.universe as u
+            import db.queries.universe as u
 
             out = await getattr(u, fn)(*args)
         return conn, out
@@ -61,14 +61,14 @@ class TestUniverseQueries:
         assert conn.fetch.call_args.args[1] == t
 
     async def test_universe_as_of_refuses_empty(self):
-        import scripts.db.queries.universe as u
+        import db.queries.universe as u
 
         with patch.object(u, "get_active_tickers", new=AsyncMock(return_value=[])):
             with pytest.raises(ValueError, match="universe-as-of"):
                 await u.get_universe_as_of(datetime(2026, 3, 9, tzinfo=UTC))
 
     async def test_is_supported_false_for_retired(self):
-        import scripts.db.queries.universe as u
+        import db.queries.universe as u
 
         retired = {
             "ticker": "EA",

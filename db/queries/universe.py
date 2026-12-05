@@ -1,5 +1,5 @@
 """
-scripts/db/queries/universe.py
+db/queries/universe.py
 
 All ticker_universe table operations.
 """
@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from scripts.db.connection import get_pool
+from db.connection import get_pool
 
 
 async def get_active_tickers(as_of: datetime | None = None) -> list[str]:
