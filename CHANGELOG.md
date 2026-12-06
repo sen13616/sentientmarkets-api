@@ -2,6 +2,16 @@
 
 ## Phase 8 — Reliability, data repair and research tooling (October–December 2026)
 
+### 2026-12-06 — Database and Redis URLs switched to Railway reference variables
+- Production `DATABASE_URL` is now `${{Postgres.DATABASE_URL}}` and `REDIS_URL` is
+  `${{Redis.REDIS_URL}}`. Both were literal strings, and `DATABASE_URL` went through Postgres's public
+  TCP proxy. Database traffic now uses the private network, and forked or new environments get their
+  own database and Redis instead of production's. Same database, user and credentials; redeployed at
+  05:30 UTC between scheduler runs.
+- Running offline tools from a laptop: the service's `DATABASE_URL` now resolves to a private host.
+  Use the Postgres service's public URL instead:
+  `railway run --service Postgres -- sh -c 'DATABASE_URL="$DATABASE_PUBLIC_URL" python …'`.
+
 ### 2026-12-05 — Railway builder: Nixpacks → Railpack
 - `.railway/railway.ts` builder set to `railpack`; new `.python-version` pins Python 3.12 (Railpack
   defaults to 3.13, which `numpy==1.26.0` has no wheels for). Same start command and health check.
@@ -11,7 +21,7 @@
   for rollback.
 - Note for future forks: production's `DATABASE_URL` and `REDIS_URL` are literal strings, so a forked
   environment connects to the production database unless they are repointed to
-  `${{Postgres.DATABASE_URL}}` / `${{Redis.REDIS_URL}}` before it deploys.
+  `${{Postgres.DATABASE_URL}}` / `${{Redis.REDIS_URL}}` before it deploys. *Fixed 2026-12-06 (above).*
 
 ### 2026-12-03 — E003 holdout: `insider_net_z_lag2` rejected
 - Run 1 of the two-run protocol failed the decisive h=3 cell (IC −0.0192, t −1.14; wrong sign at every
