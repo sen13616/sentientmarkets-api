@@ -2,6 +2,18 @@
 
 ## Phase 8 — Reliability, data repair and research tooling (October–December 2026)
 
+### 2026-12-06 — Job timeouts, latency figures, deploy watch paths
+- `pipeline/scheduler.py`: the influencer job timeout goes from 7200 s to 10800 s. Its runtime is
+  66–71 min (measured 12-03 → 12-06), so the old ceiling left only ~1.7× headroom. 10800 s is still
+  well inside the 6-hour cycle. Every runtime comment in `JOB_TIMEOUTS_S` now matches measured
+  values; the scoring tick comment said ~10–12 min, but it takes 17–37 s.
+- METHODOLOGY §16.4: the ingestion-latency figures now use E002's steady-state values (~4.1 h Alpha
+  Vantage / ~2.4 h Finnhub) in place of the outage-inflated ~8.4 h / ~2.7 h.
+- `.railway/railway.ts`: `build.watchPatterns` lists the paths the live service runs (`main.py`,
+  `api/`, `pipeline/`, `db/`, requirements, Python pin, IaC). A push that touches only docs,
+  research or offline tools no longer redeploys production, and so no longer cancels a running
+  scheduler job.
+
 ### 2026-12-06 — Database and Redis URLs switched to Railway reference variables
 - Production `DATABASE_URL` is now `${{Postgres.DATABASE_URL}}` and `REDIS_URL` is
   `${{Redis.REDIS_URL}}`. Both were literal strings, and `DATABASE_URL` went through Postgres's public

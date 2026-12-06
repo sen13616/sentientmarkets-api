@@ -27,7 +27,6 @@ Each item needs its own pre-registration in `docs/research/EXPERIMENTS.md` befor
 
 | Item | Notes |
 |---|---|
-| METHODOLOGY §16.4 latency figures | Still quotes 8.4 h (AV) / 2.7 h (Finnhub); E002 showed both are wrong (steady state ~4.1 h / ~2.4 h) |
 | Paper text: EDGAR 8-K source removed | Noted in `docs/REPRODUCIBILITY.md`; reconcile in the next paper-edit cycle |
 | `scripts/tools/db_viewer.py` short-volume threshold | TODO in code: confirm the threshold |
 
@@ -38,6 +37,7 @@ SEC EDGAR 8-K narrative source · ApeWisdom retail sentiment · role-based autho
 
 ## Done recently
 
+- 2026-12-06 — Influencer timeout raised to 3 h; METHODOLOGY §16.4 latency figures corrected; deploy watch paths (docs-only pushes no longer redeploy)
 - 2026-12-06 — `DATABASE_URL` / `REDIS_URL` switched to Railway reference variables (private network; forks no longer reach the production DB)
 - 2026-12-05 — Railway builder moved from Nixpacks to Railpack (Python pinned to 3.12)
 - 2026-12-03 — E003 holdout Run 1: `insider_net_z_lag2` failed (h3 IC −0.0192, t −1.14); rejected
