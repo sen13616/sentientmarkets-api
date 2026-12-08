@@ -17,7 +17,7 @@ Ingestion jobs:
     market_job         — weekdays, hours 13-20, every 15 minutes (data only)
     market_eod_job     — weekdays 21:15 (data only, captures closing prices)
     narrative_job      — :05/:35 every hour, 24/7 (data only)
-    influencer_job     — 00:20/06:20/12:20/18:20 (data only)
+    influencer_job     — 00:20/06:20/12:20/18:20 (data only, ~70 min)
     macro_daily_job    — daily 02:00 (FRED Treasury signals, data only)
     macro_intraday_job — weekdays hourly 13:00-20:00 (VIX + sector ETFs, data only)
     short_volume_job   — weekdays 21:30 (FINRA REGSHO, data only)
@@ -1042,16 +1042,17 @@ async def demo_key_cleanup_job() -> None:
 # sits well above the job's normal runtime (noted alongside) and below the
 # point where a stuck run would cost more than a cycle or two.
 JOB_TIMEOUTS_S: dict[str, int] = {
-    "market": 600,  # ~1.5-2 min, every 15 min
-    "market_eod": 900,  # ~40 s
-    "narrative": 3000,  # Finnhub Sem(1) alone ~18 min + dedup + FinBERT
-    "influencer": 7200,  # ~37 min, every 6 h
-    "macro_daily": 900,
-    "macro_intraday": 900,  # ~2 min
-    "short_volume": 1200,
-    "options": 1800,
-    "scoring_tick": 1500,  # ~10-12 min; per-ticker timeout bounds it too
-    "retention": 3600,  # <1 min
+    # Runtimes measured from production logs, 2026-12-03 to 12-06.
+    "market": 600,  # 14-48 s, every 15 min
+    "market_eod": 900,  # ~18 s
+    "narrative": 3000,  # 22-26 min (Finnhub Sem(1) fetch ~21 min + dedup + FinBERT)
+    "influencer": 10800,  # 66-71 min, every 6 h
+    "macro_daily": 900,  # ~11 s
+    "macro_intraday": 900,  # 16-41 s
+    "short_volume": 1200,  # 5-12 s
+    "options": 1800,  # ~44 s
+    "scoring_tick": 1500,  # 17-37 s; per-ticker timeout bounds it too
+    "retention": 3600,  # 88-95 s
     "demo_key_cleanup": 300,
 }
 

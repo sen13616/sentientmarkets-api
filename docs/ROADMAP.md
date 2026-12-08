@@ -3,13 +3,12 @@
 The single list of open work. Details live in the linked documents; this file says what is
 open, why, and where to look. Update it in the same commit that opens or closes an item.
 
-Last reviewed: 2026-12-05
+Last reviewed: 2026-12-06
 
 ## Ops
 
 | Item | Due | Notes |
 |---|---|---|
-| Point `DATABASE_URL` / `REDIS_URL` at Railway reference variables | — | Production uses literal strings (Postgres via the public TCP proxy). Forks and new environments inherit them and connect to the production DB. Switching to `${{Postgres.DATABASE_URL}}` / `${{Redis.REDIS_URL}}` also moves DB traffic onto the private network |
 | Watch the macro layer | next re-baseline | 2026-12-01 re-baseline: macro mean swung 57.5 → 43.8 after the October fixes. Likely regime, but confirm (`docs/research/EXPERIMENTS.md`, release-gate re-baselines) |
 
 ## Research
@@ -28,7 +27,6 @@ Each item needs its own pre-registration in `docs/research/EXPERIMENTS.md` befor
 
 | Item | Notes |
 |---|---|
-| METHODOLOGY §16.4 latency figures | Still quotes 8.4 h (AV) / 2.7 h (Finnhub); E002 showed both are wrong (steady state ~4.1 h / ~2.4 h) |
 | Paper text: EDGAR 8-K source removed | Noted in `docs/REPRODUCIBILITY.md`; reconcile in the next paper-edit cycle |
 | `scripts/tools/db_viewer.py` short-volume threshold | TODO in code: confirm the threshold |
 
@@ -39,6 +37,8 @@ SEC EDGAR 8-K narrative source · ApeWisdom retail sentiment · role-based autho
 
 ## Done recently
 
+- 2026-12-06 — Influencer timeout raised to 3 h; METHODOLOGY §16.4 latency figures corrected; deploy watch paths (docs-only pushes no longer redeploy)
+- 2026-12-06 — `DATABASE_URL` / `REDIS_URL` switched to Railway reference variables (private network; forks no longer reach the production DB)
 - 2026-12-05 — Railway builder moved from Nixpacks to Railpack (Python pinned to 3.12)
 - 2026-12-03 — E003 holdout Run 1: `insider_net_z_lag2` failed (h3 IC −0.0192, t −1.14); rejected
 - 2026-12-01 — Release-gate re-baseline passed; Railway config moved to IaC

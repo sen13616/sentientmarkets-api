@@ -3,6 +3,15 @@
 Run from the repository root with the project virtualenv active. Tools that touch the
 database read `DATABASE_URL` (and `REDIS_URL` where noted) from `.env`.
 
+There's no need to keep a production URL in `.env`. The service's own `DATABASE_URL` points at a
+private Railway host that a laptop can't reach, so pass the Postgres service's public URL for the
+one command:
+
+```bash
+railway run --service Postgres --environment production -- \
+    sh -c 'DATABASE_URL="$DATABASE_PUBLIC_URL" python3 scripts/tools/generate_keys.py list'
+```
+
 | Tool | Purpose |
 |---|---|
 | `update_universe.py` | Keep `ticker_universe` current: retire symbols that stopped trading, flag S&P 500 membership, add missing members, re-sync GICS sectors. `--dry-run` prints the diff. Inputs are the cited snapshots in `data/`. |

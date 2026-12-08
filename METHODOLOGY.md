@@ -690,9 +690,13 @@ edge is significant. E000 is the incumbent baseline; a candidate progresses
 
 ### 16.4 Known constraints (from the backtest study)
 
-- **News ingestion latency is the binding problem**: median publication→ingestion is
-  ~8.4 h (Alpha Vantage) / ~2.7 h (Finnhub) on a 30-min polling sweep — most news is
-  already priced by the time it is scored.
+- **News latency limits lead**: steady-state median publication→ingestion is ~4.1 h
+  (Alpha Vantage; p90 25 h) / ~2.4 h (Finnhub; p90 11 h) on a 30-min polling sweep, so most
+  news is already priced by the time it is scored. For news that is fresh when fetched, the
+  Alpha Vantage median is 1.6 h; its overall median is dragged up by a back-catalog of old
+  articles. Measured in E002 (2026-07-22). The backtest study's earlier ~8.4 h / ~2.7 h
+  figures were inflated by an outage-recovery backlog. E002 also found that the largest
+  serving lag was the score EMA, not ingestion; E004 then cut its half-life from 4 h to 2 h.
 - **Re-weighting existing lagging layers cannot create lead** — only new, faster, or
   differently-timed information can.
 - ~3 months of a single regime is thin; that is why the holdout freeze and experiment
