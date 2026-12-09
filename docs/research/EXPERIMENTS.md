@@ -282,5 +282,31 @@ were weak with the right sign: market-neutral h1 −0.0021 (t −0.22), h2 −0.
 06-22. The E003 holdout run evaluated `insider_net_z_lag2` only, and gate runs since 2026-12-01 use
 `--no-research-features`.
 
+**Amendment 1 (2026-12-09, after the preflight and BEFORE any IC; owner-approved).**
+The first run (script a994042) stopped at the preflight: the point-in-time spot-check matched 3/3 in
+segment 1 and 0/3 in segment 2. Investigation, using feature values and raw FINRA rows only:
+- The registered check recomputed from rows **stamped** at or before the tick. It ignored when a row
+  was **inserted**. FINRA rows are stamped at the close (21:00 UTC) but inserted by `short_volume_job`
+  later, so a stamped-time recompute can use a row that did not exist yet.
+- Recomputed from rows that existed at the tick (`timestamp ≤ tick AND created_at ≤ tick`, the same
+  as-known test as the E003 holdout preflight), stored values match **40/40** in each of
+  07-03 → 07-21, 07-22 → 08-09 and 10-03 → 12-01 (seeded random samples). The stamped-time check fails
+  in all three (0/40, 8/40, 19/40). Segment 1 first passed only because the sample was a Sunday.
+  **No look-ahead in the stored values.**
+- **Why rows arrive late since November.** Median insertion delay was 0.5 h through October and has been
+  **24.5 h since 2026-11-01**, when US daylight saving ended. The job runs at a fixed 21:30 UTC: that was
+  17:30 EDT, but is 16:30 EST, before FINRA publishes, so it falls back to the previous day's file.
+  From November the stored value for day D uses FINRA data through D−1. The feature is research-only;
+  no served score uses it.
+
+Changes (thresholds, cells and windows unchanged):
+1. The preflight uses the **as-known** recompute (≥ 2 seeded random samples per segment, 5 used).
+2. **Exploratory, cannot promote:** the primary-cell ICs are also reported separately for signal dates
+   before and from 2026-11-01 (same-day vs one-day-stale feature).
+3. The forward holdout evaluates the stored values as the live system has them (one day stale while
+   the bug lasts). **The job is not changed until the forward holdout ends (2027-02-17)**, so the
+   feature definition stays the same throughout the test. Moving it to a DST-safe time is on the
+   roadmap for after that date.
+
 **Script** `scripts/eval/experiments/e007_short_vol.py` (development) and a separate holdout script
 written before 2027-02-17; artifacts to `exports/eval/E007/`.

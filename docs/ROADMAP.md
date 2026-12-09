@@ -10,6 +10,7 @@ Last reviewed: 2026-12-09
 | Item | Due | Notes |
 |---|---|---|
 | Alpha Vantage news volume drop | now | Since 2026-12-01 AV inserts ~800 live articles/day (was ~3,000–4,000) covering ~350 tickers (was ~500); Finnhub unchanged; narrative logs show 0 rate-limit / 0 net-error skips, so the cause is silent. Found in E006 |
+| Move `short_volume_job` to a DST-safe time | after 2027-02-17 (E007 holdout ends) | Fixed 21:30 UTC runs before FINRA publishes on EST (since 2026-11-01), so it falls back to the previous day's file: `short_vol_z` is a day stale. Research-only. Do not change before the E007 holdout ends. Also check `market_eod` (21:15) and `options` (21:20) for the same exposure |
 | Watch the macro layer | next re-baseline | 2026-12-01 re-baseline: macro mean swung 57.5 → 43.8 after the October fixes. Likely regime, but confirm (`docs/research/EXPERIMENTS.md`, release-gate re-baselines) |
 
 ## Research

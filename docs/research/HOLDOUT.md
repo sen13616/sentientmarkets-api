@@ -123,6 +123,9 @@ grow. The rules for `short_vol_z` and its diff only:
   (`--no-research-features`).
 - One evaluation, logged below win or lose. If E007 fails (a) or (b), the holdout is not used and these
   dates return to the general pool.
+- *Added 2026-12-09 (owner-approved, §E007 Amendment 1):* `short_volume_job` runs before FINRA publishes
+  while US clocks are on EST, so the stored feature is one day stale throughout the holdout. The job is
+  left unchanged until the holdout ends so the feature definition does not change mid-test.
 
 ## Holdout evaluation log
 

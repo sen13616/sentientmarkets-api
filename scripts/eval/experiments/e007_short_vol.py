@@ -2,11 +2,11 @@
 
     python3 -m scripts.eval.experiments.e007_short_vol
 
-Runs exactly what §E007 pre-registers (commit d34dbb9), in order:
+Runs exactly what §E007 pre-registers (commit d34dbb9) with Amendment 1, in order:
 
-  1. Preflight BEFORE any IC: per-day coverage per segment, point-in-time
-     spot-recomputation of stored values (>= 2 samples per segment; hard-fails
-     on a mismatch), exact-zero check, delisted rows removed, FINRA ingestion
+  1. Preflight BEFORE any IC: per-day coverage per segment, as-known
+     point-in-time spot-recomputation of stored values (Amendment 1; 5 seeded
+     samples per segment; hard-fails on a mismatch), exact-zero check, delisted rows removed, FINRA ingestion
      delay diagnostic.
   2. Primary cells: rf_short_vol_z level x h {1,2,3,5}, market-neutral, plus the
      3-sub-period sign check. Weekday-only Newey-West t reported as a diagnostic.
@@ -65,22 +65,18 @@ def segment_of(d: pd.Timestamp) -> int:
     return 0
 
 
-async def pit_spot_check(s: pd.DataFrame, per_segment: int = 3) -> list[dict]:
-    """Recompute stored values from raw_signals with timestamp <= tick (as E003)."""
+async def pit_spot_check(s: pd.DataFrame, per_segment: int = 5) -> list[dict]:
+    """Recompute stored values from the FINRA rows that existed at the tick.
+
+    As-known test (§E007 Amendment 1): a row counts only if it was stamped AND
+    inserted at or before the tick. Samples are seeded-random over all dates.
+    """
     from pipeline.features.positioning import WINDOW, short_vol_z_from_series
 
     picks = []
     for seg in (1, 2):
         sub = s[(s["segment"] == seg)].dropna(subset=[FEATURE])
-        picks.append(
-            sub.sort_values(["ticker", "date"])
-            .groupby("ticker")
-            .last()
-            .reset_index()
-            # spread the sample across the alphabet instead of the first names
-            .iloc[:: max(1, sub["ticker"].nunique() // per_segment)]
-            .head(per_segment)
-        )
+        picks.append(sub.sample(n=min(per_segment, len(sub)), random_state=7))
     sample = pd.concat(picks, ignore_index=True)
     out = []
     pool = await get_pool()
@@ -89,7 +85,7 @@ async def pit_spot_check(s: pd.DataFrame, per_segment: int = 3) -> list[dict]:
             rows = await conn.fetch(
                 """SELECT value FROM raw_signals
                     WHERE ticker = $1 AND signal_type = 'short_volume_ratio_otc'
-                      AND timestamp <= $2 ORDER BY timestamp""",
+                      AND timestamp <= $2 AND created_at <= $2 ORDER BY timestamp""",
                 r["ticker"],
                 r["ts"],
             )
@@ -225,6 +221,15 @@ async def _run() -> int:
     # ── 3. Exploratory ─────────────────────────────────────────────────────
     expl = analyze.ic_table(panel, feats=["drf_short_vol_z_1"], horizons=HORIZONS)
     expl.to_csv(OUT / "ic_exploratory.csv", index=False)
+    # Amendment 1: same-day feature (before 11-01) vs one-day-stale (from 11-01)
+    regime = {}
+    for name, part in (
+        ("before_2026-11-01", panel[panel["date"] < pd.Timestamp("2026-11-01")]),
+        ("from_2026-11-01", panel[panel["date"] >= pd.Timestamp("2026-11-01")]),
+    ):
+        t = analyze.ic_table(part, feats=[FEATURE], horizons=HORIZONS, min_rows=60, min_days=3)
+        t = t[t.target == "mktneutral"] if not t.empty else t
+        regime[name] = t[["horizon_d", "mean_IC", "IC_t", "n_days"]].to_dict("records")
 
     # ── 4. Sign-aligned quintile L/S ───────────────────────────────────────
     ls = [
@@ -275,7 +280,7 @@ async def _run() -> int:
     summary = {
         "segments": SEGMENTS,
         "closes_end_exclusive": CLOSES_END,
-        "preregistration": "d34dbb9",
+        "preregistration": "d34dbb9 + Amendment 1",
         "coverage": coverage,
         "pit_spotcheck": pit,
         "exact_zeros": zeros,
@@ -283,6 +288,7 @@ async def _run() -> int:
         "cells": cells,
         "weekday_newey_west_diagnostic": diag,
         "exploratory_ic": expl.to_dict("records"),
+        "exploratory_regime_split": regime,
         "quintile_ls": ls,
         "b_pass_by_hold": b_pass,
         "leadlag": {
@@ -317,6 +323,15 @@ async def _run() -> int:
             expl[expl.target == "mktneutral"][
                 ["feature", "horizon_d", "mean_IC", "IC_t", "n_days"]
             ].to_string(index=False)
+        )
+    print("\nexploratory regime split (mktneutral):")
+    for name, recs in regime.items():
+        print(
+            f"  {name}: "
+            + "; ".join(
+                f"h{r['horizon_d']} {r['mean_IC']:+.4f} (t {r['IC_t']:+.2f}, n {r['n_days']})"
+                for r in recs
+            )
         )
     print(f"\nVERDICT: {verdict}")
     return 0
