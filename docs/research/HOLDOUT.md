@@ -40,6 +40,7 @@ One evaluation each, then a row in the log below — win or lose.
 | Booked | Candidate (experiment ID) | Cells to confirm | Pass threshold |
 |---|---|---|---|
 | 2026-07-22 | `insider_net_z_lag2` (E003) | IC × h∈{2,3,5}, market-neutral, levels — **narrowed 2026-12-01 to h=3 only, see amendment below** | \|IC\| ≥ 0.02, \|t\| ≥ 2.0, positive sign (per §E003 pre-registration) |
+| ~~2026-12-09~~ | ~~`short_vol_z` (E007)~~ **Not booked: E007 failed (a) and (b) on 2026-12-09; holdout not used** | the decisive cell fixed in the E007 row, market-neutral | IC ≤ −0.02 and t ≤ −2.0, negative sign (per §E007) |
 
 ### E003 pre-run amendment (fixed 2026-12-01, BEFORE the holdout evaluation; owner-approved)
 
@@ -108,6 +109,27 @@ This replaces "one evaluation each" for E003 only. Script: `scripts/eval/experim
   them trading days) and 3-day returns overlap, so t is overstated, as it was on the research window. The
   decisive test keeps the pre-registered method. A weekday-only Newey-West t (5 lags) is reported
   alongside as a diagnostic and cannot change the verdict.
+
+### E007 forward holdout (fixed 2026-12-09, BEFORE any E007 evaluation; owner decision 2026-12-08)
+
+**Outcome 2026-12-09: not used.** E007 was rejected on its development window, so the dates below return
+to the general pool and the `short_volume_job` freeze is lifted.
+
+
+E007 re-examines `short_vol_z`, whose research-window sample (~23 trading days of FINRA data) can never
+grow. The rules for `short_vol_z` and its diff only:
+
+- **Development data:** served rows, signal dates 2026-07-03 → 08-09 and 2026-10-03 → 12-01. These dates
+  are holdout for every other candidate and stay so. For `short_vol_z` they are spent.
+- **Holdout:** signal dates **2026-12-09 → 2027-02-05** (40 NYSE trading days, none seen at
+  pre-registration), evaluated once on or after **2027-02-17**. Closes through 2027-02-16 (2027-02-15 is a market holiday).
+- Until then, no `short_vol_z` statistic may be computed on data after 2026-12-08, including the gate
+  (`--no-research-features`).
+- One evaluation, logged below win or lose. If E007 fails (a) or (b), the holdout is not used and these
+  dates return to the general pool.
+- *Added 2026-12-09 (owner-approved, §E007 Amendment 1):* `short_volume_job` runs before FINRA publishes
+  while US clocks are on EST, so the stored feature is one day stale throughout the holdout. The job is
+  left unchanged until the holdout ends so the feature definition does not change mid-test.
 
 ## Holdout evaluation log
 

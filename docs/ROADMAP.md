@@ -3,12 +3,14 @@
 The single list of open work. Details live in the linked documents; this file says what is
 open, why, and where to look. Update it in the same commit that opens or closes an item.
 
-Last reviewed: 2026-12-06
+Last reviewed: 2026-12-09
 
 ## Ops
 
 | Item | Due | Notes |
 |---|---|---|
+| Alpha Vantage news volume drop | now | Since 2026-12-01 AV inserts ~800 live articles/day (was ~3,000–4,000) covering ~350 tickers (was ~500); Finnhub unchanged; narrative logs show 0 rate-limit / 0 net-error skips, so the cause is silent. Found in E006 |
+| Move `short_volume_job` to a DST-safe time | any time (E007 freeze lifted) | Fixed 21:30 UTC runs before FINRA publishes on EST (since 2026-11-01), so it falls back to the previous day's file: `short_vol_z` is a day stale. Research-only. Also check `market_eod` (21:15) and `options` (21:20) for the same exposure |
 | Watch the macro layer | next re-baseline | 2026-12-01 re-baseline: macro mean swung 57.5 → 43.8 after the October fixes. Likely regime, but confirm (`docs/research/EXPERIMENTS.md`, release-gate re-baselines) |
 
 ## Research
@@ -17,8 +19,6 @@ Each item needs its own pre-registration in `docs/research/EXPERIMENTS.md` befor
 
 | Item | Earliest | Notes |
 |---|---|---|
-| Latency re-audit (E002 follow-up) | overdue (was ~late Aug 2026) | E002 verdict was "middle band, defer heavy builds, re-audit after ≥30 clean days" |
-| `short_vol_z` re-examination | overdue (was ~Oct 2026) | Rejected on 28 days of FINRA history; right sign at every horizon. New experiment ID |
 | Adaptive EMA (E005) | when picked up | Dominated the 2h EMA on paper in E004's exploratory arm |
 | Rank/winsorized `insider_net_z` | decide | Base feature failed the holdout (2026-12-03). Decide whether the heavy-tail fix is still worth an ID |
 | Options-flow evaluation | ready to pre-register | `options_job` has collected daily chain snapshots since 2026-07-22 |
@@ -37,6 +37,8 @@ SEC EDGAR 8-K narrative source · ApeWisdom retail sentiment · role-based autho
 
 ## Done recently
 
+- 2026-12-09 — E007 `short_vol_z` re-examination: rejected (fails IC and cost criteria; mirror-like); forward holdout not used
+- 2026-12-09 — E006 latency re-audit: middle band (Finnhub 2.24 h, AV fresh 1.42 h); heavy latency builds deferred, item closed
 - 2026-12-06 — Influencer timeout raised to 3 h; METHODOLOGY §16.4 latency figures corrected; deploy watch paths (docs-only pushes no longer redeploy)
 - 2026-12-06 — `DATABASE_URL` / `REDIS_URL` switched to Railway reference variables (private network; forks no longer reach the production DB)
 - 2026-12-05 — Railway builder moved from Nixpacks to Railpack (Python pinned to 3.12)
