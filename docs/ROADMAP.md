@@ -3,7 +3,7 @@
 The single list of open work. Details live in the linked documents; this file says what is
 open, why, and where to look. Update it in the same commit that opens or closes an item.
 
-Last reviewed: 2026-12-06
+Last reviewed: 2026-12-09
 
 ## Ops
 
@@ -17,8 +17,8 @@ Each item needs its own pre-registration in `docs/research/EXPERIMENTS.md` befor
 
 | Item | Earliest | Notes |
 |---|---|---|
-| Latency re-audit (E002 follow-up) | overdue (was ~late Aug 2026) | E002 verdict was "middle band, defer heavy builds, re-audit after ≥30 clean days" |
-| `short_vol_z` re-examination | overdue (was ~Oct 2026) | Rejected on 28 days of FINRA history; right sign at every horizon. New experiment ID |
+| Latency re-audit (E006) | pre-registered 2026-12-09 | Measurement only; decision rule in §E006 |
+| `short_vol_z` re-examination (E007) | pre-registered 2026-12-09; forward holdout evaluated ≥ 2027-02-17 | Develops on 07-03 → 12-01 served rows; holdout 2026-12-09 → 2027-02-05 (HOLDOUT.md) |
 | Adaptive EMA (E005) | when picked up | Dominated the 2h EMA on paper in E004's exploratory arm |
 | Rank/winsorized `insider_net_z` | decide | Base feature failed the holdout (2026-12-03). Decide whether the heavy-tail fix is still worth an ID |
 | Options-flow evaluation | ready to pre-register | `options_job` has collected daily chain snapshots since 2026-07-22 |

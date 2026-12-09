@@ -29,17 +29,19 @@ Status legend: `baseline` · `rejected` · `promising` (iterate further) ·
 | E003 | 2026-07-22 | **Positioning features** short_vol_z / insider_net_z (levels) as candidates — first genuinely new features of the program (never examined by the original study). Backfilled point-in-time into research_features (Track B4); auto-registered by the harness. Pre-registration below (§E003) committed before any evaluation run (32fc9a7) | pre-reg 32fc9a7; evaluated via `scripts/eval/experiments/e003_positioning.py` | **Preflight PASS** (PIT spot-check 6/6 exact; 25 delisted names NaN not zero-filled; coverage: short_vol_z 32/60 days × ~477 tkr — FINRA history only starts 05-07 + 10-obs warmup; insider 59/60 days × ~350 tkr). **short_vol_z: (a) FAIL, (b) FAIL** — IC sign correct (negative) at ALL 4 horizons and both populated sub-periods, but max |IC| 0.0146 < 0.02, max |t| 1.17 < 2.5 on only 22–28 days; sign-aligned net L/S negative everywhere. Lead-lag mass 74% past-side (past 0.144 vs future 0.051; positive past corr = shorting follows rallies) → mirror flag. **insider_net_z_lag2: (a) PASS** — h5 IC +0.0569 t 4.27, h3 +0.0529 t 4.24, h2 +0.0463 t 2.90 (all ≥0.02, ≥2.5, right sign), 3/3 sub-periods positive at each of h∈{2,3,5}; **(b) PASS** at h=3: net L/S +0.00322/period, t_net 1.84 ≥ 1.5, ann Sharpe net 2.36, leg turnover 0.45 (the slow-feature thesis: vs dexo's 0.56–0.93). Diagnostic upper bound confirmed as pre-registered: unlagged IC (h5 0.0764) > lagged (0.0569) — the lagged number is the real one. Lead-lag mass small and mixed (past 0.041 vs future 0.018), no mirror flag tripped. Artifacts: `exports/eval/E003/` | **short_vol_z: rejected** (thresholds unmet on thin sample; holdout unspent) · **insider_net_z_lag2: rejected** — won research, then FAILED the holdout 2026-12-03 (h3 IC -0.0192, t -1.14; see HOLDOUT.md) | short_vol_z's consistent right-sign ICs on 28 days are directionally interesting — re-examination once ≥3 months of FINRA history accumulates is a NEW experiment ID. insider_net_z_lag2 caveats for the holdout: 47–53 IC days (~2.5 months, one regime), h1 cell fails (the effect is a multi-day drift), and the ~2-day transactionDate optimism is already corrected by the lag — the holdout must confirm h∈{2,3,5} cells at |IC|≥0.02, |t|≥2.0, positive sign. **Annex (2026-07-22, diagnostics only — verdict/criteria/holdout terms unchanged; `exports/eval/E003/annex/`):** (1) *Sector-neutrality*: raw-value sector×day demeaning collapses the IC (23–50% retained) but this is a heavy-tail artifact — the feature's z-values are pathological (min −30.9k; zero-filled baselines ⇒ tiny σ); outlier-robust **rank** demeaning within sector×day retains **72–104%** (h2 +0.0480 t3.16 / h3 +0.0451 t3.86 / h5 +0.0411 t3.26) ⇒ within-sector signal, not a sector bet — but consume as ranks/winsorized z, never raw-linear. (2) *Concentration*: ex top-5 |IC| days retains 64–80% (t up to 4.56 — big days include negatives); ex top-5 influential tickers simultaneously (CRWD/AMD/NET/TXN/MPWR/HSY/FTNT variants) retains **104–110%** — not living in a handful of observations. (3) *Event-time decay* (research window, 592 net-buy events; 157 >10k-share): material buys drift to **+0.94% by k=3 (t 2.3), +1.24% by k=6 (t 2.0)**, plateau through k≈13, no reversal in 3 weeks; accrual front-loaded in first ~6 trading days; ~+0.35% already gone by the +2-day filing lag ⇒ ~+0.6–0.9% exploitable post-filing. Usage implication if confirmed: hold ~4–7 trading days from signal availability, daily refresh. Cautions for holdout: economics concentrate in ~157 material events (holdout hinges on a modest count of large filings); heavy-tail z argues for a rank/winsorized variant as its own follow-up ID |
 | E004 | 2026-07-22 | **EMA half-life** (nowcast experiment via the validated replay scorer). Motivation from E002: fresh information reaches score_raw in ~105–165 min but the served `score` sits behind a 4h-half-life EMA — the dominant serving lag is self-inflicted smoothing. Success metrics are responsiveness + stability, NOT forward IC; the holdout machinery does not apply (it exists for predictive claims). Pre-registration below (§E004) | pre-reg c31b2ee; engine aa282d6; run `scripts/eval/experiments/e004_ema.py` | Full clean history, 2.2M ticks, all candidates on ONE shared replayed raw composite. **Incumbent 4h**: mean \|score−raw\| 1.80, flips 2.53/tkr-wk, tick-std 0.258. **2h**: gap 1.21 (−33%), flips 3.38 (**1.34×** ≤1.5×), std 0.343 (**1.33×** ≤1.75×), guard ICs h1 +0.0043 / h3 −0.0128 vs incumbent +0.0034 / −0.0142 (no degradation — slightly better). **1h**: gap 0.76 but flips 4.37 (**1.73× — FAILS**) and std 0.478 (**1.85× — FAILS**). Exploratory (cannot be recommended): 0.5h gap 0.44, flips 5.51 (2.2×); adaptive gap 1.32 at flips 3.08 (1.22×) — dominates 2h on paper, needs its own ID. Guard computed research-window only (holdout constraint). Artifacts: `exports/eval/E004/` | **shipped** (recommendation T½ = 2h, rule-derived; 1h disqualified on both stability gates) | **SHIPPED 2026-07-22 ~03:25 UTC** with explicit owner go-decision: `EMA_HALF_LIFE_HOURS=2` set on Railway (deployment 75105b9c, SUCCESS; /health ok). **Live verification**: first post-deploy tick (03:30 UTC), implied α median 0.1590 over n=78 tickers with |raw−prev|>2 — matches T½=2h prediction 0.1591 (old 4h would be 0.0830). INTEGRATION.md changelog entry added (value-affecting, semantics unchanged; score_raw/score_exo unaffected). Release gate re-baselined: `BASELINE_2026-07-22_ema2h.json` (full history 04-24→07-22, new file — BASELINE_2026-07-21.json kept for the record). First non-additive semantic change of the program. `score_exo` stays unsmoothed. Exploratory `adaptive` queued as E005 |
 | E005 | 2026-07-22 | **QUEUED — not started.** Adaptive EMA: surprise-scaled half-life `T½ = clamp(4h/(1+|raw−prev|/5), 1h, 4h)` (or the equivalent re-based on the 2h incumbent). Motivation: as E004's exploratory arm it dominated the 2h winner on paper — smaller gap to raw (1.32 vs incumbent-relative) at FEWER label flips (1.22× vs 1.34×). Needs its own pre-registration (candidates incl. re-tuned clamp bounds vs the NEW 2h incumbent, same metric battery, same rule shape) before any run | — | — | queued | Do not run without pre-registering. Also queued from E003 annex: rank/winsorized insider_net_z variant (heavy-tail fix) — will get its own ID when picked up |
+| E006 | 2026-12-09 | **Latency re-audit** (measurement only, no pipeline builds). Follow-up to E002's middle-band verdict, which asked for a re-audit after ≥30 clean days. Same definitions as E002, on the post-restart steady state. Pre-registration below (§E006) | pre-reg (this commit) | *not yet run* | pre-registered | |
+| E007 | 2026-12-09 | **`short_vol_z` re-examination** (level, expected IC negative), as E003's rejected-on-thin-sample note asked. E003's frozen research window has only ~23 trading days of FINRA data and never grows, so E007 develops on 2026-07-03 → 12-01 served rows and confirms on a **fresh forward holdout** (signal dates 2026-12-09 → 2027-02-05). Owner decision 2026-12-08. Pre-registration below (§E007) | pre-reg (this commit) | *not yet run* | pre-registered | |
 
 ## Queued (durable record — audit 2026-07-22; each needs its own pre-registration before running)
 
 | Queued item | Earliest / target date | Anchor |
 |---|---|---|
 | ~~Insider holdout confirmation (E003, `insider_net_z_lag2`)~~ | **Done 2026-12-03: FAIL, rejected** (h3 IC -0.0192, t -1.14) | Holdout log in `HOLDOUT.md` |
-| Latency re-audit (E002 middle-band verdict) | **~late Aug 2026** (≥30 days clean accumulation from 07-22) | E002 row decision |
+| ~~Latency re-audit (E002 middle-band verdict)~~ | **Pre-registered 2026-12-09 as E006** | §E006 |
 | Adaptive EMA (E005) | when picked up | E005 row (queued) |
 | Rank/winsorized insider_net_z variant (heavy-tail fix) | when picked up; sensible to fold into post-holdout insider work | E003 annex cautions |
-| short_vol_z re-examination | **~Oct 2026** (≥3 months FINRA history; series began 2026-05-07) | E003 row (rejected-on-thin-sample note) |
-| Options-flow evaluation | **blocked** — no options collection exists (see audit: pipeline/sources/options.py was never built); requires commissioning collection first (data-source decision: Finnhub free tier 403s options endpoints), then ≥1 month accumulation | this section (first durable record) |
+| ~~short_vol_z re-examination~~ | **Pre-registered 2026-12-09 as E007** | §E007 |
+| Options-flow evaluation | **ready to pre-register.** `options_job` (weekdays 21:20 UTC) has collected daily option-chain snapshots since 2026-07-22 (research-only). *Updated 2026-12-09: the earlier "blocked, no collection exists" note is out of date* | this section |
 
 ## Release-gate re-baselines (not experiments — no candidate, no holdout use)
 
@@ -189,3 +191,96 @@ INTEGRATION.md changelog entry and an explicit go-decision from the owner, ships
 later via the `EMA_HALF_LIFE_HOURS` env var (nothing is changed by this
 experiment), and requires re-baselining the release gate afterward. `score_exo`
 remains unsmoothed regardless — out of scope.
+
+## E006 pre-registration — latency re-audit (registered 2026-12-09, BEFORE measurement)
+
+E006 is an audit, not a candidate: no holdout, no promotion. It repeats E002 on clean data so the
+latency-build question can be decided on current numbers.
+
+**Measure.** Publication→ingestion latency, `created_at − published_at` on `raw_articles`, per source
+(`alpha_vantage`, `finnhub`). Definitions are kept identical to E002 so the two audits compare:
+- **Rows:** live ingestion only (`ingest_run IS NULL`).
+- **Window:** `created_at` ∈ [2026-10-06, 2026-12-09). This starts after the 2026-10-03 restart and
+  the 2026-10-06 diagnostics fixes.
+- **Outage-recovery cohort excluded:** `published_at` < 2026-10-03 (articles from the 08-10 → 10-03
+  outage that were fetched after the restart).
+- **Fresh-at-fetch** = latency ≤ 6 h; **old-at-fetch** = the rest. Rows with negative latency
+  (provider clock ahead of ours) are counted and reported, and kept at their value.
+
+**Operative numbers (decision inputs):**
+1. Finnhub all-articles median (Finnhub is the fast-poll target).
+2. Alpha Vantage fresh-at-fetch median. E002 showed AV's all-articles median is set by its 50-article
+   back-catalog, which no ingestion-speed build changes.
+
+**Decision rule (fixed now):**
+- **Either operative number > 4 h** → recommend the heavy latency builds (Finnhub fast-poll,
+  immediate FinBERT on ingest, event-triggered ticks). Nothing is built without an owner go-decision.
+- **Both ≤ 2 h** → drop the fast-poll build from the roadmap; keep only cheap fixes.
+- **Otherwise (the 2–4 h band)** → defer the heavy builds again and **close the item without a
+  scheduled re-audit**. Reopen only if a latency-sensitive feature or a source change is proposed.
+
+**Reported alongside (cannot change the verdict):** p50 and p90 per source, all articles and
+fresh-only; old-at-fetch share; the operative numbers per calendar month (stability); article
+counts; negative-latency count; change against E002 (AV 243.6 min all / 96.1 min fresh;
+Finnhub 141.0 min).
+
+**Read-only.** Script `scripts/eval/experiments/e006_latency.py`; artifacts to `exports/eval/E006/`.
+
+## E007 pre-registration — `short_vol_z` re-examination (registered 2026-12-09, BEFORE any evaluation)
+
+**Why a new window.** E003 rejected `short_vol_z` on 22–28 IC days. Its ICs had the right sign at all
+four horizons but missed the thresholds (max |IC| 0.0146, max |t| 1.17), and it noted that a
+re-examination with more FINRA history needs a new ID. The frozen research window
+(2026-04-24 → 06-22) holds only ~23 trading days of FINRA data and never grows. On 2026-12-08 the
+owner chose to develop on later data and confirm on data that does not exist yet. This applies to
+`short_vol_z` (and its diff) only. The global split in `HOLDOUT.md` is unchanged for every other
+candidate.
+
+**Feature and sign prior.** `rf_short_vol_z` **level**, no lag (FINRA files are stamped at the close and
+published the same evening; see §E003). **Expected IC NEGATIVE.** A strong positive IC is a failure.
+
+**Development window (served rows only, `replay_run IS NULL`):** signal dates **2026-07-03 → 08-09**
+and **2026-10-03 → 12-01**; closes through 2026-12-08. A return is entered at the close of the next
+trading day (t1) and summed over the following h trading days. A window that needs a close after 12-08
+is NaN, so the last few signal dates count only at short horizons. 08-10 → 10-02 has no served rows. Forward windows that cross the cut are dropped
+(`--gap 2026-08-10:2026-10-03`), and delisted names are dropped after their last trading day (as in the
+E003 holdout script).
+
+**Preflight (before any IC; hard-fails on a point-in-time mismatch):** per-day coverage per segment;
+point-in-time spot-recomputation of stored values from `raw_signals` with timestamp ≤ tick (≥ 6
+samples, at least 2 from each segment); no exact zeros; delisted rows removed. Diagnostic: the delay
+between FINRA rows' `created_at` and their stamped `timestamp`.
+
+**Primary cells:** `rf_short_vol_z` × h ∈ {1, 2, 3, 5} trading days, market-neutral target.
+Exploratory (reported, cannot promote): `drf_short_vol_z_1`, raw-target ICs.
+
+**Criteria (all required; same thresholds as E003):**
+1. **(a) IC:** negative sign, |IC| ≥ 0.02 and |t| ≥ 2.5 on at least one primary cell, and the registered
+   sign in all 3 equal date sub-periods of the development window for that cell.
+2. **(b) Cost survival:** sign-aligned (negated feature) quintile long-short, net of 15 bps round
+   trip, positive with t ≥ 1.5 at a hold of 1, 3 or 5 days.
+3. **Decisive cell for the holdout:** among cells passing (a), the one at a horizon whose hold also
+   passed (b) (h ∈ {1, 3, 5}); if several, the largest |t| in (a). It is written into this row
+   **before** the holdout runs.
+4. **(c) Forward holdout:** one evaluation on signal dates **2026-12-09 → 2027-02-05** (40 NYSE
+   trading days), on or after **2027-02-17**, once the 2027-02-16 close needed by the last h=5 window is in. Pass = decisive cell IC ≤ −0.02 and t ≤ −2.0
+   (unrounded). Failing (a) or (b) ⇒ rejected without spending the forward holdout.
+
+**t-statistic.** The pre-registered test uses the harness's daily IC t, as E003 did. Weekend rows and
+overlapping returns overstate it, so a weekday-only Newey-West t (5 lags) is reported alongside as a
+diagnostic. It cannot change the verdict.
+
+**Lead-lag flag.** The daily lead-lag curve is computed. E003 found 74% of the correlation mass on
+the past side (shorting follows rallies). If more than half of |mass| is past-side again, the row
+carries the mirror flag, which weighs against promotion at the holdout stage.
+
+**Disclosure: what has already been seen on the development window.** The 2026-07-22 full-history
+gate baseline (`scripts/eval/baselines/BASELINE_2026-07-22_ema2h.json`, 04-24 → 07-22) computed
+`rf_short_vol_z` ICs over a range that includes the first ~13 trading days of this window. Those ICs
+were weak with the right sign: market-neutral h1 −0.0021 (t −0.22), h2 −0.0141 (t −1.17), h3 −0.0113
+(t −0.97), h5 −0.0042 (t −0.41). No other `short_vol_z` statistic has been computed on data after
+06-22. The E003 holdout run evaluated `insider_net_z_lag2` only, and gate runs since 2026-12-01 use
+`--no-research-features`.
+
+**Script** `scripts/eval/experiments/e007_short_vol.py` (development) and a separate holdout script
+written before 2027-02-17; artifacts to `exports/eval/E007/`.
