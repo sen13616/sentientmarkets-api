@@ -40,7 +40,7 @@ One evaluation each, then a row in the log below — win or lose.
 | Booked | Candidate (experiment ID) | Cells to confirm | Pass threshold |
 |---|---|---|---|
 | 2026-07-22 | `insider_net_z_lag2` (E003) | IC × h∈{2,3,5}, market-neutral, levels — **narrowed 2026-12-01 to h=3 only, see amendment below** | \|IC\| ≥ 0.02, \|t\| ≥ 2.0, positive sign (per §E003 pre-registration) |
-| 2026-12-09 | `short_vol_z` (E007), **only if it wins (a) and (b) on its development window** | the decisive cell fixed in the E007 row, market-neutral | IC ≤ −0.02 and t ≤ −2.0, negative sign (per §E007) |
+| ~~2026-12-09~~ | ~~`short_vol_z` (E007)~~ **Not booked: E007 failed (a) and (b) on 2026-12-09; holdout not used** | the decisive cell fixed in the E007 row, market-neutral | IC ≤ −0.02 and t ≤ −2.0, negative sign (per §E007) |
 
 ### E003 pre-run amendment (fixed 2026-12-01, BEFORE the holdout evaluation; owner-approved)
 
@@ -111,6 +111,10 @@ This replaces "one evaluation each" for E003 only. Script: `scripts/eval/experim
   alongside as a diagnostic and cannot change the verdict.
 
 ### E007 forward holdout (fixed 2026-12-09, BEFORE any E007 evaluation; owner decision 2026-12-08)
+
+**Outcome 2026-12-09: not used.** E007 was rejected on its development window, so the dates below return
+to the general pool and the `short_volume_job` freeze is lifted.
+
 
 E007 re-examines `short_vol_z`, whose research-window sample (~23 trading days of FINRA data) can never
 grow. The rules for `short_vol_z` and its diff only:
